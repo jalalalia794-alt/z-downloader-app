@@ -404,6 +404,34 @@
       transform: scale(0.96);
     }
 
+    .popular-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .popular-chip {
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .popular-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .popular-chip:active {
+      transform: scale(0.95);
+    }
+
     .search-results {
       display: none;
       flex-direction: column;
@@ -1072,6 +1100,12 @@
           onkeydown="if(event.key==='Enter'){searchYouTube();}"
         />
         <button type="button" class="search-btn" id="searchBtn" onclick="searchYouTube()">🔍 بحث</button>
+      </div>
+      <div class="popular-chips" id="popularChips">
+        <button type="button" class="popular-chip" onclick="runPopularSearch('أغاني جديدة')">🎵 أغاني جديدة</button>
+        <button type="button" class="popular-chip" onclick="runPopularSearch('حالات واتس')">📱 حالات واتس</button>
+        <button type="button" class="popular-chip" onclick="runPopularSearch('قرآن كريم')">📖 قرآن كريم</button>
+        <button type="button" class="popular-chip" onclick="runPopularSearch('مقاطع مضحكة')">😂 مقاطع مضحكة</button>
       </div>
       <div class="search-results" id="searchResults"></div>
     </div>
@@ -1818,6 +1852,13 @@
         return "تعذّر الوصول لمقطع فيسبوك أو الريلز. تأكد أن المقطع عام وليس خاصاً أو مقيداً بحساب، أو افتح الرابط في نافذة خارجية للتحقق.";
       }
       return msg || "حدث خطأ غير متوقع أثناء التحميل.";
+    }
+
+    function runPopularSearch(keyword) {
+      const input = document.getElementById("searchInput");
+      if (input) input.value = keyword;
+      onSearchInput();
+      searchYouTube();
     }
 
     async function searchYouTube() {
