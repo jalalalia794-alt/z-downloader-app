@@ -90,7 +90,6 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding-bottom: 4px;
     }
 
     .top-left-actions {
@@ -119,73 +118,58 @@
       transform: scale(0.92);
     }
 
+    .refresh-center-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      margin-top: 2px;
+      margin-bottom: -2px;
+    }
+
     .refresh-ui-btn {
       position: relative;
-      border: none;
-      background: transparent;
-      padding: 2px;
+      border: 2px solid var(--accent);
+      background: var(--input-bg);
+      padding: 7px 17px;
       border-radius: 999px;
       cursor: pointer;
-      transform: translateY(5px);
-      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.14s ease;
+      box-shadow: 0 0 0 0 var(--accent-glow);
+      animation: pulseBorder 1.8s ease-in-out infinite;
+      transition: transform 0.15s ease, background-color 0.2s ease;
     }
 
     .refresh-ui-btn:active {
-      transform: translateY(5px) scale(0.96);
+      transform: scale(0.95);
     }
 
-    .refresh-ui-btn::before {
-      content: "";
-      position: absolute;
-      inset: -120% -20%;
-      background: conic-gradient(
-        from 0deg,
-        transparent 0deg 250deg,
-        var(--accent) 295deg 360deg
-      );
-      opacity: 0;
-      transition: opacity 0.2s ease;
+    @keyframes pulseBorder {
+      0%, 100% {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 0 var(--accent-glow), 0 4px 14px var(--accent-glow);
+      }
+      50% {
+        border-color: var(--accent-dark);
+        box-shadow: 0 0 0 7px rgba(159, 18, 57, 0), 0 6px 18px var(--accent-glow);
+      }
     }
 
-    .refresh-ui-btn.refreshing::before {
-      opacity: 1;
-      animation: frameSpin 0.85s linear infinite;
-    }
-
-    @keyframes frameSpin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+    .refresh-ui-btn.refreshing {
+      animation: pulseBorder 0.65s ease-in-out infinite;
+      background: var(--accent-glow);
     }
 
     .refresh-ui-label {
       position: relative;
       z-index: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 700;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
       white-space: nowrap;
-      transition: border-color 0.2s ease, color 0.2s ease;
-    }
-
-    .refresh-ui-btn:hover .refresh-ui-label {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .refresh-ui-btn.refreshing .refresh-ui-label {
-      border-color: transparent;
-      color: var(--accent);
     }
 
     .version-badge {
@@ -1103,14 +1087,16 @@
         <button type="button" class="theme-btn" id="settingsBtn" onclick="openSettings()" title="الإعدادات">⚙️</button>
       </div>
 
-      <button type="button" class="refresh-ui-btn" id="refreshUiBtn" onclick="forceRefreshUI()" title="تحديث الواجهة">
-        <span class="refresh-ui-label">تحديث الواجهة</span>
-      </button>
-
       <span class="version-badge" title="حالة السيرفر">
         <span class="status-dot" id="serverDot"></span>
         v8.7
       </span>
+    </div>
+
+    <div class="refresh-center-wrap">
+      <button type="button" class="refresh-ui-btn" id="refreshUiBtn" onclick="forceRefreshUI()" title="تحديث الواجهة">
+        <span class="refresh-ui-label">تحديث الواجهة</span>
+      </button>
     </div>
 
     <div class="settings-backdrop" id="settingsBackdrop" onclick="handleBackdropClick(event)">
