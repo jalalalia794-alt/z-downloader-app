@@ -406,17 +406,27 @@
 
     .popular-chips {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
       gap: 6px;
       margin-top: 8px;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .popular-chips::-webkit-scrollbar {
+      display: none;
     }
 
     .popular-chip {
+      flex-shrink: 0;
+      white-space: nowrap;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
       border-radius: 999px;
-      padding: 5px 10px;
+      padding: 5px 9px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -430,6 +440,12 @@
 
     .popular-chip:active {
       transform: scale(0.95);
+    }
+
+    .popular-chip.clear-chip {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
     }
 
     .search-results {
@@ -1106,6 +1122,7 @@
         <button type="button" class="popular-chip" onclick="runPopularSearch('حالات واتس')">📱 حالات واتس</button>
         <button type="button" class="popular-chip" onclick="runPopularSearch('قرآن كريم')">📖 قرآن كريم</button>
         <button type="button" class="popular-chip" onclick="runPopularSearch('مقاطع مضحكة')">😂 مقاطع مضحكة</button>
+        <button type="button" class="popular-chip clear-chip" id="clearPopularBtn" style="display:none;" onclick="clearPopularSearch()">✕ إلغاء</button>
       </div>
       <div class="search-results" id="searchResults"></div>
     </div>
@@ -1856,9 +1873,26 @@
 
     function runPopularSearch(keyword) {
       const input = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearPopularBtn");
       if (input) input.value = keyword;
+      if (clearBtn) clearBtn.style.display = "inline-block";
       onSearchInput();
       searchYouTube();
+    }
+
+    function clearPopularSearch() {
+      const input = document.getElementById("searchInput");
+      const results = document.getElementById("searchResults");
+      const clearBtn = document.getElementById("clearPopularBtn");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      if (results) {
+        results.classList.remove("active");
+        results.innerHTML = "";
+      }
+      if (clearBtn) clearBtn.style.display = "none";
     }
 
     async function searchYouTube() {
