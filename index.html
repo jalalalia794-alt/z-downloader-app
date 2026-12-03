@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Z-downloader</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --input-bg: #f8fafc;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --accent: #9f1239;
+      --accent-dark: #881337;
+      --accent-glow: rgba(159, 18, 57, 0.14);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    body.theme-yt {
+      --accent: #9f1239;
+      --accent-dark: #881337;
+      --accent-glow: rgba(159, 18, 57, 0.16);
+    }
+
+    body.theme-fb {
+      --accent: #3b82f6;
+      --accent-dark: #2563eb;
+      --accent-glow: rgba(59, 130, 246, 0.15);
+    }
+
+    body.theme-mp3 {
+      --accent: #a78bfa;
+      --accent-dark: #8b5cf6;
+      --accent-glow: rgba(167, 139, 250, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, var(--accent-glow), transparent 62%),
+        radial-gradient(circle at 85% 90%, var(--accent-glow), transparent 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      transition: background-color 0.3s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 14px 36px var(--accent-glow), var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.3s ease;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .theme-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(248, 250, 252, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px rgba(15, 23, 42, 0.06);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    body.dark .theme-btn {
+      background: rgba(30, 41, 59, 0.65);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .theme-btn:active {
+      transform: scale(0.92);
+    }
+
+    .version-badge {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      direction: ltr;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #f59e0b;
+      box-shadow: 0 0 6px #f59e0b;
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .status-dot.online {
+      background-color: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+      animation: dotPulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.22); opacity: 0.75; }
+    }
+
+    .header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar-stage {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+      background-color: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-glow), 0 8px 20px var(--accent-glow);
+      animation: avatarFloat 4s ease-in-out infinite;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease, filter 0.3s ease;
+    }
+
+    @keyframes avatarFloat {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-glow), 0 8px 20px var(--accent-glow); }
+      50% { box-shadow: 0 0 0 7px var(--accent-glow), 0 10px 24px var(--accent-glow); }
+    }
+
+    .avatar-stage.watching .avatar {
+      transform: scale(1.06) rotate(-2deg);
+    }
+
+    .avatar-stage.watching.look-right .avatar {
+      transform: scale(1.06) rotate(2deg);
+    }
+
+    .avatar-stage.sleeping .avatar {
+      border-color: #64748b;
+      box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.2), 0 8px 20px rgba(0, 0, 0, 0.35);
+      filter: brightness(0.94);
+    }
+
+    .avatar-stage.celebrating .avatar {
+      transform: scale(1.08);
+      border-color: #10b981;
+      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.24), 0 10px 24px rgba(16, 185, 129, 0.35);
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .clipboard-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--accent-glow);
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.2s ease;
+    }
+
+    .clipboard-banner:active {
+      transform: scale(0.98);
+    }
+
+    .clipboard-banner.active {
+      display: flex;
+    }
+
+    .section-label {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .search-btn {
+      flex-shrink: 0;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(135deg, rgba(159, 18, 57, 0.88), rgba(136, 19, 55, 0.94));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 16px var(--accent-glow);
+      transition: transform 0.16s ease, opacity 0.2s ease;
+    }
+
+    body.theme-fb .search-btn {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.88), rgba(37, 99, 235, 0.94));
+    }
+
+    body.theme-mp3 .search-btn {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.88), rgba(139, 92, 246, 0.94));
+    }
+
+    .search-btn:active {
+      transform: scale(0.96);
+    }
+
+    .search-results {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .search-results.active {
+      display: flex;
+    }
+
+    .search-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      cursor: pointer;
+      text-align: right;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+
+    .search-item:active {
+      transform: scale(0.98);
+    }
+
+    .search-item:hover {
+      border-color: var(--accent);
+    }
+
+    .search-thumb {
+      width: 76px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #000;
+    }
+
+    .search-meta {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .search-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .search-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .url-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 13px;
+      direction: ltr;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .url-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .icon-btn {
+      flex-shrink: 0;
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(248, 250, 252, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 10px rgba(15, 23, 42, 0.05);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    body.dark .icon-btn {
+      background: rgba(15, 23, 42, 0.62);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .preview-card {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1.5px solid var(--accent);
+      background: var(--input-bg);
+      box-shadow: 0 6px 18px var(--accent-glow);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .preview-card.active {
+      display: flex;
+    }
+
+    .preview-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview-thumb {
+      width: 96px;
+      height: 58px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #000;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .preview-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .platform-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px var(--accent-glow);
+    }
+
+    .video-id-text {
+      font-size: 12px;
+      color: var(--muted);
+      direction: ltr;
+    }
+
+    .listen-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+      background: var(--accent-glow);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.2s ease;
+    }
+
+    .listen-btn:active {
+      transform: scale(0.97);
+    }
+
+    .listen-btn.active {
+      display: flex;
+    }
+
+    .player-box {
+      display: none;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      aspect-ratio: 16 / 9;
+    }
+
+    .player-box.active {
+      display: block;
+    }
+
+    .player-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .quality-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .q-pill {
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(248, 250, 252, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 10px rgba(15, 23, 42, 0.05);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    body.dark .q-pill {
+      background: rgba(15, 23, 42, 0.62);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .q-pill:active {
+      transform: scale(0.95);
+    }
+
+    .q-pill span.sub {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.78;
+    }
+
+    .q-pill.active {
+      background: linear-gradient(135deg, rgba(159, 18, 57, 0.88), rgba(136, 19, 55, 0.94));
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 16px var(--accent-glow);
+    }
+
+    body.theme-fb .q-pill.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.88), rgba(37, 99, 235, 0.94));
+    }
+
+    body.theme-mp3 .q-pill.active {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.88), rgba(139, 92, 246, 0.94));
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .download-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 52px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(135deg, rgba(159, 18, 57, 0.88), rgba(136, 19, 55, 0.95));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 10px 22px var(--accent-glow);
+      transition: transform 0.16s ease, opacity 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    body.theme-fb .download-btn {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.88), rgba(37, 99, 235, 0.95));
+    }
+
+    body.theme-mp3 .download-btn {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.88), rgba(139, 92, 246, 0.95));
+    }
+
+    .download-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .download-btn:disabled {
+      opacity: 0.65;
+    }
+
+    .cancel-btn {
+      display: none;
+      flex-shrink: 0;
+      height: 52px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ef4444;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s ease, background 0.2s ease;
+    }
+
+    .cancel-btn:active {
+      transform: scale(0.95);
+    }
+
+    .cancel-btn.active {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .wakeup-note {
+      display: none;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #d97706;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    body.dark .wakeup-note {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .wakeup-note.active {
+      display: block;
+    }
+
+    .status-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+    }
+
+    .status-box.active {
+      display: flex;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .status-msg {
+      color: var(--muted);
+      line-height: 1.45;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .status-msg.error { color: #ef4444; }
+    .status-msg.success { color: #10b981; font-weight: 600; }
+
+    .status-pct {
+      font-weight: 800;
+      color: #10b981;
+      direction: ltr;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #34d399, #10b981);
+      background-size: 200% 100%;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.loading {
+      animation: barMove 1.4s linear infinite;
+    }
+
+    @keyframes barMove {
+      0% { background-position: 200% 0; }
+      100% { background-position: 0% 0; }
+    }
+
+    .share-file-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #10b981;
+      background: rgba(16, 185, 129, 0.12);
+      color: #10b981;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .share-file-btn:active {
+      transform: scale(0.97);
+    }
+
+    .share-file-btn.active {
+      display: flex;
+    }
+
+    .ext-link-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #3b82f6;
+      background: rgba(59, 130, 246, 0.12);
+      color: #3b82f6;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .ext-link-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ext-link-btn.active {
+      display: flex;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .clear-btn:active {
+      transform: scale(0.95);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+
+    .history-item:active {
+      transform: scale(0.98);
+    }
+
+    .history-item:hover {
+      border-color: var(--accent);
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .history-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      background: #9f1239;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .history-tag.fb { background: #3b82f6; }
+
+    .history-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-url {
+      font-size: 11px;
+      color: var(--muted);
+      direction: ltr;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .footer {
+      margin-top: 4px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer strong { color: var(--text); }
+
+    .footer-email {
+      color: #0284c7;
+      text-decoration: none;
+      direction: ltr;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background-color: #25d366;
+      color: #ffffff !important;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      direction: ltr;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
+      transition: transform 0.16s ease;
+    }
+
+    .wa-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="theme-yt">
+  <div class="container">
+    <div class="top-bar">
+      <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <span class="version-badge" title="حالة السيرفر">
+        <span class="status-dot" id="serverDot"></span>
+        v8.6
+      </span>
+    </div>
+
+    <div class="header">
+      <div class="avatar-stage" id="avatarStage">
+        <img
+          id="avatarImg"
+          src="zeina_normal.gif"
+          alt="Z-downloader"
+          class="avatar"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='zeina.jpg';}"
+        />
+      </div>
+      <h1 class="title">Z-downloader</h1>
+      <p class="subtitle">الصق الرابط أو شاركه مباشرة من يوتيوب وفيسبوك للتحميل الفوري</p>
+    </div>
+
+    <div class="clipboard-banner" id="clipboardBanner" onclick="applyClipboardLink()">
+      <span>📋 تم اكتشاف رابط فيديو في الحافظة — اضغط للصق</span>
+      <span>لصق ↵</span>
+    </div>
+
+    <div>
+      <label class="section-label" for="searchInput">بحث في يوتيوب</label>
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="اكتب اسم المقطع أو الأغنية..."
+          oninput="onTypingActivity(this)"
+          onkeydown="if(event.key==='Enter'){searchYouTube();}"
+        />
+        <button type="button" class="search-btn" id="searchBtn" onclick="searchYouTube()">🔍 بحث</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <div>
+      <label class="section-label" for="urlInput">رابط الفيديو</label>
+      <div class="input-row">
+        <input type="url" id="urlInput" class="url-input" placeholder="https://www.youtube.com/watch?v=..." oninput="onTypingActivity(this); onUrlChanged();" />
+        <button type="button" class="icon-btn" id="clearBtn" onclick="clearInput()">✕</button>
+        <button type="button" class="icon-btn" id="pasteBtn" onclick="pasteFromClipboard()">لصق</button>
+      </div>
+    </div>
+
+    <div class="preview-card" id="previewCard">
+      <div class="preview-top">
+        <div class="preview-info">
+          <span class="platform-badge" id="platformBadge">YouTube</span>
+          <span class="video-id-text" id="videoIdText"></span>
+        </div>
+        <img id="previewThumb" class="preview-thumb" src="" alt="معاينة" onerror="this.src='zeina.jpg'" />
+      </div>
+      <button type="button" class="listen-btn" id="listenBtn" onclick="togglePreviewPlayer()">🎧 استماع / معاينة قبل التحميل</button>
+      <div class="player-box" id="playerBox"></div>
+    </div>
+
+    <div>
+      <label class="section-label">الجودة / الصيغة</label>
+      <div class="quality-pills" id="qualityPills">
+        <button type="button" class="q-pill active" data-q="720p" onclick="selectQuality(this)"><span>720p</span><span class="sub">HD MP4</span></button>
+        <button type="button" class="q-pill" data-q="1080p" onclick="selectQuality(this)"><span>1080p</span><span class="sub">Full HD</span></button>
+        <button type="button" class="q-pill" data-q="480p" onclick="selectQuality(this)"><span>480p</span><span class="sub">SD MP4</span></button>
+        <button type="button" class="q-pill" data-q="mp3" onclick="selectQuality(this)"><span>🎵 MP3</span><span class="sub">صوت فقط</span></button>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="download-btn" id="downloadBtn" onclick="startDownload()">⬇ بدء التحميل</button>
+      <button type="button" class="cancel-btn" id="cancelBtn" onclick="cancelDownload()">⏹ إلغاء</button>
+    </div>
+
+    <div class="wakeup-note" id="wakeupNote">
+      💤 يبدو أن السيرفر كان في وضع السكون، جاري إيقاظه الآن — قد يستغرق الأمر بضع ثوانٍ إضافية...
+    </div>
+
+    <div class="status-box" id="statusBox">
+      <div class="status-row">
+        <span class="status-msg" id="statusMsg">جاري التحضير...</span>
+        <span class="status-pct" id="statusPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <button type="button" class="ext-link-btn" id="extLinkBtn" onclick="openExternalLink()">🌐 فتح الرابط في نافذة خارجية</button>
+      <button type="button" class="share-file-btn" id="shareFileBtn" onclick="shareDownloadedFile()">📤 مشاركة / فتح الفيديو المحمّل</button>
+    </div>
+
+    <div>
+      <div class="history-header">
+        <span class="section-label" style="margin-bottom:0;">التحميلات الأخيرة</span>
+        <button type="button" class="clear-btn" id="clearHistoryBtn" onclick="clearHistory()">مسح السجل</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <footer class="footer">
+      <div>تطوير: <strong>Jalal Alhammoud</strong></div>
+      <a class="footer-email" href="mailto:jalalalia794@gmail.com">jalalalia794@gmail.com</a>
+      <div class="footer-actions">
+        <button type="button" class="wa-btn" id="waBtn" onclick="openWhatsApp()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+          </svg>
+          <span>+963 994 234 222</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const SERVER_URL = "https://zeina-server.onrender.com";
+    const WA_URL = "https://wa.me/963994234222?text=" + encodeURIComponent("مرحبا جلال، بخصوص تطبيق Z-downloader");
+
+    const AVATAR_GIFS = {
+      normal: "zeina_normal.gif",
+      sleeping: "zeina_sleeping.gif",
+      success: "zeina_success.gif"
+    };
+
+    let selectedQuality = "720p";
+    let smoothTimer = null;
+    let wakeupTimer = null;
+    let typingTimer = null;
+    let celebrateTimer = null;
+    let isCelebrating = false;
+    let downloadController = null;
+    let isCancelledByUser = false;
+    let currentYouTubeId = "";
+    let isPlayerOpen = false;
+    let detectedClipUrl = "";
+    let lastSavedUri = "";
+    let lastSavedTitle = "";
+    let lastFailedUrl = "";
+    let wakeLock = null;
+    let memHistory = [];
+
+    function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+    function safeDel(k) { try { localStorage.removeItem(k); } catch {} }
+
+    function setAvatarGif(state) {
+      const img = document.getElementById("avatarImg");
+      if (!img) return;
+      const target = AVATAR_GIFS[state] || AVATAR_GIFS.normal;
+      if (img.getAttribute("data-state") !== state) {
+        img.dataset.fb = "";
+        img.setAttribute("data-state", state);
+        img.src = target;
+      }
+    }
+
+    function syncCharacterMood() {
+      const stage = document.getElementById("avatarStage");
+      if (!stage) return;
+      if (isCelebrating) return;
+      const isDark = document.body.classList.contains("dark");
+      stage.classList.toggle("sleeping", isDark);
+      setAvatarGif(isDark ? "sleeping" : "normal");
+    }
+
+    function onTypingActivity(el) {
+      const stage = document.getElementById("avatarStage");
+      if (!stage || isCelebrating) return;
+      clearTimeout(typingTimer);
+
+      const len = el && el.value ? el.value.length : 0;
+      stage.classList.remove("sleeping");
+      stage.classList.add("watching");
+      stage.classList.toggle("look-right", len % 2 === 1);
+      setAvatarGif("normal");
+
+      typingTimer = setTimeout(() => {
+        stage.classList.remove("watching", "look-right");
+        syncCharacterMood();
+      }, 1400);
+    }
+
+    function triggerDownloadOkCelebration() {
+      const stage = document.getElementById("avatarStage");
+      if (!stage) return;
+      clearTimeout(celebrateTimer);
+      clearTimeout(typingTimer);
+      isCelebrating = true;
+      stage.classList.remove("sleeping", "watching", "look-right");
+      stage.classList.add("celebrating");
+      setAvatarGif("success");
+
+      celebrateTimer = setTimeout(() => {
+        isCelebrating = false;
+        stage.classList.remove("celebrating");
+        syncCharacterMood();
+      }, 4200);
+    }
+
+    function showWakeupNotice() {
+      clearTimeout(wakeupTimer);
+      wakeupTimer = setTimeout(() => {
+        const note = document.getElementById("wakeupNote");
+        if (note) note.classList.add("active");
+      }, 4000);
+    }
+
+    function hideWakeupNotice() {
+      clearTimeout(wakeupTimer);
+      wakeupTimer = null;
+      const note = document.getElementById("wakeupNote");
+      if (note) note.classList.remove("active");
+    }
+
+    function closePreviewPlayer() {
+      isPlayerOpen = false;
+      const box = document.getElementById("playerBox");
+      const btn = document.getElementById("listenBtn");
+      if (box) {
+        box.classList.remove("active");
+        box.innerHTML = "";
+      }
+      if (btn && currentYouTubeId) {
+        btn.textContent = "🎧 استماع / معاينة قبل التحميل";
+      }
+    }
+
+    function togglePreviewPlayer() {
+      const box = document.getElementById("playerBox");
+      const btn = document.getElementById("listenBtn");
+      if (!currentYouTubeId || !box || !btn) return;
+
+      if (isPlayerOpen) {
+        closePreviewPlayer();
+        return;
+      }
+
+      const safeId = encodeURIComponent(currentYouTubeId);
+      box.innerHTML =
+        '<iframe src="https://www.youtube-nocookie.com/embed/' + safeId + '?autoplay=1&rel=0" ' +
+        'allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+      box.classList.add("active");
+      isPlayerOpen = true;
+      btn.textContent = "✕ إخفاء المشغل المدمج";
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle("dark");
+      const btn = document.getElementById("themeBtn");
+      if (btn) btn.textContent = isDark ? "☀️" : "🌙";
+      safeSet("zeina_theme", isDark ? "dark" : "light");
+      syncCharacterMood();
+    }
+
+    if (safeGet("zeina_theme") === "dark") {
+      document.body.classList.add("dark");
+      const btn = document.getElementById("themeBtn");
+      if (btn) btn.textContent = "☀️";
+    }
+    syncCharacterMood();
+
+    function extractFirstUrl(text) {
+      if (!text) return "";
+      const m = String(text).match(/https?:\/\/[^\s"'<>]+/i);
+      return m ? m[0].trim() : "";
+    }
+
+    function parseVideoUrl(url) {
+      const cleanUrl = (url || "").trim();
+      if (!cleanUrl) return null;
+      const yt = cleanUrl.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (yt) return { platform: "YouTube", id: yt[1], thumb: "https://i.ytimg.com/vi/" + yt[1] + "/hqdefault.jpg" };
+      if (/facebook\.com|fb\.watch/i.test(cleanUrl)) return { platform: "Facebook", id: "Facebook Video", thumb: "zeina.jpg" };
+      return null;
+    }
+
+    function applyCinematicTheme() {
+      const input = document.getElementById("urlInput");
+      document.body.classList.remove("theme-yt", "theme-fb", "theme-mp3");
+      if (selectedQuality === "mp3") {
+        document.body.classList.add("theme-mp3");
+        return;
+      }
+      const info = parseVideoUrl(input ? input.value : "");
+      document.body.classList.add(info && info.platform === "Facebook" ? "theme-fb" : "theme-yt");
+    }
+
+    function updatePreview() {
+      const input = document.getElementById("urlInput");
+      const card = document.getElementById("previewCard");
+      const badge = document.getElementById("platformBadge");
+      const vidText = document.getElementById("videoIdText");
+      const thumb = document.getElementById("previewThumb");
+      const dlBtn = document.getElementById("downloadBtn");
+      const listenBtn = document.getElementById("listenBtn");
+      const info = parseVideoUrl(input ? input.value : "");
+      applyCinematicTheme();
+
+      const nextYtId = info && info.platform === "YouTube" ? info.id : "";
+      if (nextYtId !== currentYouTubeId) {
+        currentYouTubeId = nextYtId;
+        closePreviewPlayer();
+      }
+
+      if (info) {
+        if (card) card.classList.add("active");
+        if (badge) badge.textContent = info.platform;
+        if (vidText) vidText.textContent = "معرّف الفيديو: " + info.id;
+        if (thumb) thumb.src = info.thumb;
+        if (dlBtn) dlBtn.textContent = "⬇ بدء التحميل (" + info.platform + ")";
+        if (listenBtn) {
+          if (currentYouTubeId) {
+            listenBtn.classList.add("active");
+            if (!isPlayerOpen) listenBtn.textContent = "🎧 استماع / معاينة قبل التحميل";
+          } else {
+            listenBtn.classList.remove("active");
+          }
+        }
+      } else {
+        currentYouTubeId = "";
+        closePreviewPlayer();
+        if (card) card.classList.remove("active");
+        if (listenBtn) listenBtn.classList.remove("active");
+        if (dlBtn) dlBtn.textContent = "⬇ بدء التحميل";
+      }
+    }
+
+    function onUrlChanged() {
+      const banner = document.getElementById("clipboardBanner");
+      const extBtn = document.getElementById("extLinkBtn");
+      if (banner) banner.classList.remove("active");
+      if (extBtn) extBtn.classList.remove("active");
+      updatePreview();
+    }
+
+    function clearInput() {
+      stopSmoothProgress();
+      hideWakeupNotice();
+      closePreviewPlayer();
+      const input = document.getElementById("urlInput");
+      const box = document.getElementById("statusBox");
+      const shareBtn = document.getElementById("shareFileBtn");
+      const extBtn = document.getElementById("extLinkBtn");
+      if (input) input.value = "";
+      lastFailedUrl = "";
+      updatePreview();
+      if (box) box.classList.remove("active");
+      if (shareBtn) shareBtn.classList.remove("active");
+      if (extBtn) extBtn.classList.remove("active");
+    }
+
+    function cancelDownload() {
+      isCancelledByUser = true;
+      if (downloadController) {
+        try { downloadController.abort(); } catch {}
+        downloadController = null;
+      }
+      stopSmoothProgress();
+      hideWakeupNotice();
+      keepAwake(false);
+      const cancelBtn = document.getElementById("cancelBtn");
+      const dlBtn = document.getElementById("downloadBtn");
+      if (cancelBtn) cancelBtn.classList.remove("active");
+      if (dlBtn) dlBtn.disabled = false;
+      setStatus("تم إلغاء التحميل.", 0, "error");
+    }
+
+    async function readClip() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          return await navigator.clipboard.readText();
+        }
+      } catch {}
+      return "";
+    }
+
+    async function pasteFromClipboard() {
+      const input = document.getElementById("urlInput");
+      const banner = document.getElementById("clipboardBanner");
+      const extBtn = document.getElementById("extLinkBtn");
+      const txt = await readClip();
+      const url = extractFirstUrl(txt) || (txt || "").trim();
+      if (url && input) {
+        input.value = url;
+        if (banner) banner.classList.remove("active");
+        if (extBtn) extBtn.classList.remove("active");
+        updatePreview();
+      } else if (input) {
+        input.focus();
+      }
+    }
+
+    function applyClipboardLink() {
+      const input = document.getElementById("urlInput");
+      const banner = document.getElementById("clipboardBanner");
+      if (detectedClipUrl && input) {
+        input.value = detectedClipUrl;
+        updatePreview();
+      }
+      if (banner) banner.classList.remove("active");
+    }
+
+    function selectQuality(el) {
+      document.querySelectorAll(".q-pill").forEach(p => p.classList.remove("active"));
+      if (el) {
+        el.classList.add("active");
+        selectedQuality = el.getAttribute("data-q") || "720p";
+      }
+      applyCinematicTheme();
+    }
+
+    function openWhatsApp() {
+      try {
+        window.open(WA_URL, "_blank", "noopener,noreferrer");
+      } catch {
+        window.location.href = WA_URL;
+      }
+    }
+
+    function openExternalLink() {
+      const input = document.getElementById("urlInput");
+      const targetUrl = lastFailedUrl || extractFirstUrl(input ? input.value : "");
+      if (!targetUrl) return;
+      try {
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
+      } catch {
+        window.location.href = targetUrl;
+      }
+    }
+
+    async function shareDownloadedFile() {
+      try {
+        const plugins = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins : null;
+        if (plugins && plugins.Share && lastSavedUri && lastSavedUri.startsWith("file")) {
+          await plugins.Share.share({
+            title: lastSavedTitle || "Z-downloader Video",
+            url: lastSavedUri,
+            dialogTitle: "مشاركة أو فتح الفيديو"
+          });
+          return;
+        }
+        if (lastSavedUri && /^https?:\/\//i.test(lastSavedUri)) {
+          window.open(lastSavedUri, "_blank", "noopener,noreferrer");
+          return;
+        }
+      } catch {}
+      alert("تم حفظ الملف في مجلد التنزيلات (Downloads / Documents) على هاتفك.");
+    }
+
+    function getHistory() {
+      try {
+        const raw = safeGet("zeina_history");
+        if (raw) memHistory = JSON.parse(raw);
+      } catch {}
+      return Array.isArray(memHistory) ? memHistory : [];
+    }
+
+    function renderHistory() {
+      const listEl = document.getElementById("historyList");
+      if (!listEl) return;
+      const list = getHistory();
+      listEl.innerHTML = "";
+      list.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.innerHTML =
+          '<div class="history-top">' +
+            '<span class="history-tag ' + (item.platform === "Facebook" ? "fb" : "") + '">' + (item.platform || "Video") + '</span>' +
+            '<span>' + String(item.quality || "").toUpperCase() + ' • ' + (item.time || "") + '</span>' +
+          '</div>' +
+          '<div class="history-title">' + (item.title || item.url || "") + '</div>' +
+          '<div class="history-url">' + (item.url || "") + '</div>';
+        div.onclick = function () {
+          const input = document.getElementById("urlInput");
+          if (input) {
+            input.value = item.url || "";
+            updatePreview();
+          }
+        };
+        listEl.appendChild(div);
+      });
+    }
+
+    function saveHistory(url, platform, quality, title) {
+      let list = getHistory().filter(x => x.url !== url);
+      const time = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      list.unshift({ url, platform, quality, title: title || url, time });
+      if (list.length > 10) list = list.slice(0, 10);
+      memHistory = list;
+      safeSet("zeina_history", JSON.stringify(list));
+      renderHistory();
+    }
+
+    function clearHistory() {
+      memHistory = [];
+      safeDel("zeina_history");
+      renderHistory();
+    }
+
+    function stopSmoothProgress() {
+      if (smoothTimer) {
+        clearInterval(smoothTimer);
+        smoothTimer = null;
+      }
+      const fill = document.getElementById("progressFill");
+      if (fill) fill.classList.remove("loading");
+    }
+
+    function startSmoothProgress(startPct, maxPct, baseMessage) {
+      stopSmoothProgress();
+      let pct = startPct;
+      let sec = 0;
+      const msgEl = document.getElementById("statusMsg");
+      const pctEl = document.getElementById("statusPct");
+      const fill = document.getElementById("progressFill");
+      if (fill) fill.classList.add("loading");
+      smoothTimer = setInterval(() => {
+        sec += 1;
+        const rem = maxPct - pct;
+        if (rem > 0.2) pct += Math.max(0.25, rem * 0.06);
+        const r = Math.min(maxPct, Math.floor(pct));
+        if (msgEl) msgEl.textContent = baseMessage + " (" + sec + " ث)";
+        if (pctEl) pctEl.textContent = r + "%";
+        if (fill) fill.style.width = r + "%";
+      }, 1000);
+    }
+
+    function setStatus(msg, pct, type) {
+      const box = document.getElementById("statusBox");
+      const msgEl = document.getElementById("statusMsg");
+      const pctEl = document.getElementById("statusPct");
+      const fill = document.getElementById("progressFill");
+      if (box) box.classList.add("active");
+      if (msgEl) {
+        msgEl.textContent = msg;
+        msgEl.className = "status-msg " + (type || "");
+      }
+      if (pctEl) pctEl.textContent = pct + "%";
+      if (fill) fill.style.width = pct + "%";
+    }
+
+    function isFacebookError(rawMessage, platformName) {
+      const lower = String(rawMessage || "").toLowerCase();
+      return (
+        platformName === "Facebook" ||
+        lower.includes("[facebook]") ||
+        lower.includes("no video found") ||
+        lower.includes("cookies")
+      );
+    }
+
+    function formatFriendlyError(rawMessage, platformName) {
+      const msg = String(rawMessage || "");
+      if (isFacebookError(msg, platformName)) {
+        return "تعذّر الوصول لمقطع فيسبوك أو الريلز. تأكد أن المقطع عام وليس خاصاً أو مقيداً بحساب، أو افتح الرابط في نافذة خارجية للتحقق.";
+      }
+      return msg || "حدث خطأ غير متوقع أثناء التحميل.";
+    }
+
+    async function searchYouTube() {
+      const input = document.getElementById("searchInput");
+      const btn = document.getElementById("searchBtn");
+      const box = document.getElementById("searchResults");
+      const query = (input ? input.value : "").trim();
+
+      if (!query) {
+        setStatus("اكتب اسم المقطع للبحث عنه في يوتيوب.", 0, "error");
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳...";
+      }
+      if (box) {
+        box.classList.add("active");
+        box.innerHTML = '<div class="search-sub" style="padding:8px;">جاري البحث في يوتيوب...</div>';
+      }
+      showWakeupNotice();
+
+      try {
+        const res = await fetch(SERVER_URL + "/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query })
+        });
+        hideWakeupNotice();
+        const data = await res.json();
+
+        if (!res.ok || data.status !== "success" || !Array.isArray(data.results)) {
+          throw new Error(data.message || "تعذّر إتمام البحث.");
+        }
+
+        if (!data.results.length) {
+          box.innerHTML = '<div class="search-sub" style="padding:8px;">لم يتم العثور على نتائج مطابقة.</div>';
+          return;
+        }
+
+        box.innerHTML = "";
+        data.results.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "search-item";
+          const metaParts = [item.channel, item.duration].filter(Boolean).join(" • ");
+          row.innerHTML =
+            '<img src="' + (item.thumb || "zeina.jpg") + '" class="search-thumb" alt="" onerror="this.src=\'zeina.jpg\'" />' +
+            '<div class="search-meta">' +
+              '<div class="search-title">' + (item.title || "") + '</div>' +
+              (metaParts ? '<div class="search-sub">' + metaParts + '</div>' : '') +
+            '</div>';
+          row.onclick = function () {
+            const urlInput = document.getElementById("urlInput");
+            if (urlInput) {
+              urlInput.value = item.url;
+              updatePreview();
+            }
+            box.classList.remove("active");
+          };
+          box.appendChild(row);
+        });
+      } catch (err) {
+        hideWakeupNotice();
+        if (box) {
+          box.innerHTML = '<div class="status-msg error" style="padding:8px;">' + (err && err.message ? err.message : "خطأ أثناء البحث") + '</div>';
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "🔍 بحث";
+        }
+      }
+    }
+
+    function getDeviceInfo() {
+      let devId = safeGet("zeina_device_id");
+      if (!devId) {
+        devId = "Z-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+        safeSet("zeina_device_id", devId);
+      }
+      const ua = navigator.userAgent || "";
+      const m = ua.match(/Android[^;]+;\s*([^)]+)\)/);
+      return { device_id: devId, device_model: m ? m[1].split("Build")[0].trim() : "Android Phone" };
+    }
+
+    async function keepAwake(enable) {
+      try {
+        if (enable && navigator.wakeLock && navigator.wakeLock.request) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        } else if (!enable && wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      } catch {}
+    }
+
+    function base64ToUint8Array(base64) {
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function uint8ArrayToBase64(bytes) {
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    async function muxVideoAndAudio(videoBase64, audioBase64) {
+      const vBlob = new Blob([base64ToUint8Array(videoBase64)], { type: "video/mp4" });
+      const aBlob = new Blob([base64ToUint8Array(audioBase64)], { type: "audio/mp4" });
+      const vUrl = URL.createObjectURL(vBlob);
+      const aUrl = URL.createObjectURL(aBlob);
+      try {
+        const videoEl = document.createElement("video");
+        videoEl.src = vUrl;
+        videoEl.muted = true;
+        videoEl.playsInline = true;
+        const audioEl = document.createElement("audio");
+        audioEl.src = aUrl;
+        await Promise.all([
+          new Promise((res, rej) => { videoEl.onloadedmetadata = res; videoEl.onerror = rej; }),
+          new Promise((res, rej) => { audioEl.onloadedmetadata = res; audioEl.onerror = rej; })
+        ]);
+        const canvas = document.createElement("canvas");
+        canvas.width = videoEl.videoWidth || 1280;
+        canvas.height = videoEl.videoHeight || 720;
+        const ctx = canvas.getContext("2d");
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaElementSource(audioEl);
+        const dest = audioCtx.createMediaStreamDestination();
+        source.connect(dest);
+        const combined = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+        const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus") ? "video/webm;codecs=vp8,opus" : "video/webm";
+        const recorder = new MediaRecorder(combined, { mimeType, videoBitsPerSecond: 2500000 });
+        const chunks = [];
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        const done = new Promise(resolve => { recorder.onstop = resolve; });
+        recorder.start(500);
+        await videoEl.play();
+        await audioEl.play();
+        const drawLoop = () => {
+          if (!videoEl.paused && !videoEl.ended) {
+            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+            requestAnimationFrame(drawLoop);
+          }
+        };
+        drawLoop();
+        await new Promise(resolve => { videoEl.onended = resolve; });
+        audioEl.pause();
+        recorder.stop();
+        await done;
+        await audioCtx.close();
+        const arrBuf = await new Blob(chunks, { type: mimeType }).arrayBuffer();
+        return uint8ArrayToBase64(new Uint8Array(arrBuf));
+      } finally {
+        URL.revokeObjectURL(vUrl);
+        URL.revokeObjectURL(aUrl);
+      }
+    }
+
+    function triggerBrowserDownload(downloadUrl, fileName) {
+      const a = document.createElement("a");
+      a.href = downloadUrl;
+      a.download = fileName;
+      a.rel = "noopener noreferrer";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { document.body.removeChild(a); } catch {}
+      }, 1500);
+    }
+
+    async function startDownload() {
+      const input = document.getElementById("urlInput");
+      const dlBtn = document.getElementById("downloadBtn");
+      const cancelBtn = document.getElementById("cancelBtn");
+      const shareBtn = document.getElementById("shareFileBtn");
+      const extBtn = document.getElementById("extLinkBtn");
+      const url = extractFirstUrl(input ? input.value : "") || (input ? input.value.trim() : "");
+
+      if (!url) {
+        setStatus("الرجاء لصق رابط الفيديو أولاً.", 0, "error");
+        return;
+      }
+
+      const info = parseVideoUrl(url);
+      const platform = info ? info.platform : "Video";
+      const quality = selectedQuality;
+      const ext = quality === "mp3" ? ".mp3" : ".mp4";
+      const dev = getDeviceInfo();
+
+      isCancelledByUser = false;
+      downloadController = typeof AbortController !== "undefined" ? new AbortController() : null;
+      closePreviewPlayer();
+
+      if (dlBtn) dlBtn.disabled = true;
+      if (cancelBtn) cancelBtn.classList.add("active");
+      if (shareBtn) shareBtn.classList.remove("active");
+      if (extBtn) extBtn.classList.remove("active");
+      lastFailedUrl = "";
+      keepAwake(true);
+      showWakeupNotice();
+      setStatus("1/3 جاري الاتصال بالسيرفر...", 5);
+      startSmoothProgress(5, 35, "1/3 جاري استخراج رابط التحميل...");
+
+      try {
+        const metaRes = await fetch(SERVER_URL + "/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, quality, device_id: dev.device_id, device_model: dev.device_model }),
+          signal: downloadController ? downloadController.signal : undefined
+        });
+        if (isCancelledByUser) return;
+        hideWakeupNotice();
+        const dot = document.getElementById("serverDot");
+        if (dot) dot.classList.add("online");
+        const metaData = await metaRes.json();
+        stopSmoothProgress();
+
+        if (!metaRes.ok || metaData.status !== "success" || !metaData.download_url) {
+          throw new Error(metaData.message || "فشل استخراج رابط الفيديو.");
+        }
+
+        const rawTitle = metaData.title || ("zeina_" + Date.now());
+        let cleanName = rawTitle.replace(/[\\/:*?"<>|]/g, "_").trim() || ("zeina_" + Date.now());
+        if (!cleanName.toLowerCase().endsWith(ext)) cleanName += ext;
+
+        const plugins = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins : null;
+
+        // الوضع الأول: داخل Capacitor APK الأصلي
+        if (plugins && plugins.CapacitorHttp && plugins.Filesystem) {
+          const reqHeaders = {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
+            "Referer": "https://www.youtube.com/"
+          };
+
+          setStatus("2/3 جاري تحميل الفيديو: " + cleanName + "...", 25);
+          startSmoothProgress(25, 75, "2/3 جاري سحب الفيديو: " + cleanName);
+
+          const videoRes = await plugins.CapacitorHttp.get({
+            url: metaData.download_url,
+            responseType: "blob",
+            headers: reqHeaders
+          });
+          if (isCancelledByUser) return;
+
+          if (videoRes.status !== 200 || !videoRes.data || videoRes.data.length < 5000) {
+            throw new Error("فشل سحب الفيديو (" + videoRes.status + ").");
+          }
+
+          let finalBase64 = videoRes.data;
+
+          if (metaData.audio_url && quality !== "mp3") {
+            startSmoothProgress(75, 88, "2/3 جاري سحب مسار الصوت ودمجه...");
+            const audioRes = await plugins.CapacitorHttp.get({
+              url: metaData.audio_url,
+              responseType: "blob",
+              headers: reqHeaders
+            });
+            if (isCancelledByUser) return;
+            if (audioRes.status === 200 && audioRes.data && audioRes.data.length > 2000) {
+              try {
+                finalBase64 = await muxVideoAndAudio(videoRes.data, audioRes.data);
+              } catch {}
+            }
+          }
+
+          if (isCancelledByUser) return;
+          stopSmoothProgress();
+          const approxMB = ((finalBase64.length * 0.75) / (1024 * 1024)).toFixed(1);
+          setStatus("3/3 جاري حفظ الملف (" + approxMB + " MB)...", 92);
+
+          try { await plugins.Filesystem.requestPermissions(); } catch {}
+
+          const safeFileName = "ZDownloader/" + Date.now() + "_" + cleanName;
+          const writeRes = await plugins.Filesystem.writeFile({
+            path: safeFileName,
+            data: finalBase64,
+            directory: "DOCUMENTS",
+            recursive: true
+          });
+          if (isCancelledByUser) return;
+
+          lastSavedUri = writeRes && writeRes.uri ? writeRes.uri : "";
+          lastSavedTitle = rawTitle;
+          saveHistory(url, platform, quality, rawTitle);
+          setStatus("تم الحفظ بالصوت والصورة (" + approxMB + " MB): Documents/" + safeFileName, 100, "success");
+          if (shareBtn) shareBtn.classList.add("active");
+          triggerDownloadOkCelebration();
+          try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch {}
+          return;
+        }
+
+        // الوضع الثاني: FreeWebToApk WebView أو المتصفح المباشر
+        setStatus("2/2 جاري إرسال الملف لمدير التنزيلات: " + cleanName + "...", 75);
+        triggerBrowserDownload(metaData.download_url, cleanName);
+
+        lastSavedUri = metaData.download_url;
+        lastSavedTitle = rawTitle;
+        saveHistory(url, platform, quality, rawTitle);
+        setStatus("تم بدء التنزيل بنجاح: " + cleanName + " (تحقق من إشعارات التنزيل بالهاتف)", 100, "success");
+        if (shareBtn) {
+          shareBtn.textContent = "📥 فتح رابط التحميل المباشر";
+          shareBtn.classList.add("active");
+        }
+        triggerDownloadOkCelebration();
+        try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch {}
+      } catch (err) {
+        if (isCancelledByUser || (err && err.name === "AbortError")) return;
+        stopSmoothProgress();
+        hideWakeupNotice();
+        const rawErr = err && err.message ? err.message : String(err || "");
+        setStatus("خطأ: " + formatFriendlyError(rawErr, platform), 0, "error");
+        if (isFacebookError(rawErr, platform) && url) {
+          lastFailedUrl = url;
+          if (extBtn) extBtn.classList.add("active");
+        }
+      } finally {
+        downloadController = null;
+        keepAwake(false);
+        if (cancelBtn) cancelBtn.classList.remove("active");
+        if (dlBtn) dlBtn.disabled = false;
+      }
+    }
+
+    renderHistory();
+    try {
+      fetch(SERVER_URL).then(r => {
+        const dot = document.getElementById("serverDot");
+        if (r && r.ok && dot) dot.classList.add("online");
+      }).catch(() => {});
+    } catch {}
+
+    setTimeout(async () => {
+      const input = document.getElementById("urlInput");
+      const banner = document.getElementById("clipboardBanner");
+      const txt = await readClip();
+      const extracted = extractFirstUrl(txt);
+      if (extracted && input && extracted !== input.value.trim() && parseVideoUrl(extracted)) {
+        detectedClipUrl = extracted;
+        if (banner) banner.classList.add("active");
+      }
+    }, 600);
+  </script>
+</body>
+</html>
