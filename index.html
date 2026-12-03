@@ -86,6 +86,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+    }
+
+    .top-left-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .theme-btn {
@@ -132,6 +139,140 @@
 
     .status-dot.online {
       background-color: #10b981;
+    }
+
+    .settings-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .settings-backdrop.active {
+      display: flex;
+    }
+
+    .settings-modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .settings-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .close-modal-btn {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    .setting-label-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .setting-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .setting-desc {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .setting-select {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .setting-switch {
+      width: 44px;
+      height: 24px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--border);
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .setting-switch:checked {
+      background: var(--accent);
+    }
+
+    .setting-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease;
+    }
+
+    .setting-switch:checked::after {
+      transform: translateX(-20px);
+    }
+
+    .reset-settings-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .header {
@@ -720,6 +861,10 @@
       display: flex;
     }
 
+    .history-section.hidden {
+      display: none;
+    }
+
     .history-header {
       display: flex;
       justify-content: space-between;
@@ -846,11 +991,54 @@
 <body class="theme-yt">
   <div class="container">
     <div class="top-bar">
-      <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <div class="top-left-actions">
+        <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="الوضع الليلي/النهاري">🌙</button>
+        <button type="button" class="theme-btn" id="settingsBtn" onclick="openSettings()" title="الإعدادات">⚙️</button>
+      </div>
       <span class="version-badge" title="حالة السيرفر">
         <span class="status-dot" id="serverDot"></span>
         v8.6
       </span>
+    </div>
+
+    <div class="settings-backdrop" id="settingsBackdrop" onclick="handleBackdropClick(event)">
+      <div class="settings-modal">
+        <div class="settings-head">
+          <span class="settings-title">⚙️ إعدادات التطبيق</span>
+          <button type="button" class="close-modal-btn" onclick="closeSettings()">✕</button>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label-wrap">
+            <span class="setting-name">الجودة الافتراضية</span>
+            <span class="setting-desc">تختارها تلقائياً عند فتح التطبيق</span>
+          </div>
+          <select id="defaultQualitySelect" class="setting-select" onchange="updateDefaultQualitySetting(this.value)">
+            <option value="720p">720p HD</option>
+            <option value="1080p">1080p FHD</option>
+            <option value="480p">480p SD</option>
+            <option value="mp3">MP3 صوت</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label-wrap">
+            <span class="setting-name">كشف الحافظة تلقائياً</span>
+            <span class="setting-desc">إظهار تنبيه عند نسخ رابط فيديو</span>
+          </div>
+          <input type="checkbox" id="autoClipSwitch" class="setting-switch" onchange="updateAutoClipSetting(this.checked)" />
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label-wrap">
+            <span class="setting-name">إظهار سجل التحميلات</span>
+            <span class="setting-desc">عرض قائمة التحميلات الأخيرة أسفل الصفحة</span>
+          </div>
+          <input type="checkbox" id="showHistorySwitch" class="setting-switch" onchange="updateShowHistorySetting(this.checked)" />
+        </div>
+
+        <button type="button" class="reset-settings-btn" onclick="resetAppSettings()">↺ إعادة ضبط الإعدادات الافتراضية</button>
+      </div>
     </div>
 
     <div class="header">
@@ -913,7 +1101,7 @@
     <div>
       <label class="section-label">الجودة / الصيغة</label>
       <div class="quality-pills" id="qualityPills">
-        <button type="button" class="q-pill active" data-q="720p" onclick="selectQuality(this)"><span>720p</span><span class="sub">HD MP4</span></button>
+        <button type="button" class="q-pill" data-q="720p" onclick="selectQuality(this)"><span>720p</span><span class="sub">HD MP4</span></button>
         <button type="button" class="q-pill" data-q="1080p" onclick="selectQuality(this)"><span>1080p</span><span class="sub">Full HD</span></button>
         <button type="button" class="q-pill" data-q="480p" onclick="selectQuality(this)"><span>480p</span><span class="sub">SD MP4</span></button>
         <button type="button" class="q-pill" data-q="mp3" onclick="selectQuality(this)"><span>🎵 MP3</span><span class="sub">صوت فقط</span></button>
@@ -942,7 +1130,7 @@
       <button type="button" class="share-file-btn" id="shareFileBtn" onclick="shareDownloadedFile()">📤 مشاركة / فتح الفيديو المحمّل</button>
     </div>
 
-    <div>
+    <div class="history-section" id="historySection">
       <div class="history-header">
         <span class="section-label" style="margin-bottom:0;">التحميلات الأخيرة</span>
         <button type="button" class="clear-btn" id="clearHistoryBtn" onclick="clearHistory()">مسح السجل</button>
@@ -974,6 +1162,13 @@
       success: "zeina_success.gif"
     };
 
+    const DEFAULT_SETTINGS = {
+      defaultQuality: "720p",
+      autoClip: true,
+      showHistory: true
+    };
+
+    let appSettings = { ...DEFAULT_SETTINGS };
     let selectedQuality = "720p";
     let smoothTimer = null;
     let wakeupTimer = null;
@@ -1002,6 +1197,99 @@
     function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
     function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
     function safeDel(k) { try { localStorage.removeItem(k); } catch {} }
+
+    function loadSettings() {
+      try {
+        const raw = safeGet("zeina_settings");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appSettings = {
+            defaultQuality: ["720p", "1080p", "480p", "mp3"].includes(parsed.defaultQuality) ? parsed.defaultQuality : "720p",
+            autoClip: typeof parsed.autoClip === "boolean" ? parsed.autoClip : true,
+            showHistory: typeof parsed.showHistory === "boolean" ? parsed.showHistory : true
+          };
+        }
+      } catch {}
+      selectedQuality = appSettings.defaultQuality;
+    }
+
+    function saveSettings() {
+      safeSet("zeina_settings", JSON.stringify(appSettings));
+    }
+
+    function applyQualityPillUI(q) {
+      selectedQuality = q;
+      document.querySelectorAll(".q-pill").forEach(pill => {
+        pill.classList.toggle("active", pill.getAttribute("data-q") === q);
+      });
+      applyCinematicTheme();
+    }
+
+    function applySettingsToPage() {
+      const sel = document.getElementById("defaultQualitySelect");
+      const clipSw = document.getElementById("autoClipSwitch");
+      const histSw = document.getElementById("showHistorySwitch");
+      const histSec = document.getElementById("historySection");
+      const clipBanner = document.getElementById("clipboardBanner");
+
+      if (sel) sel.value = appSettings.defaultQuality;
+      if (clipSw) clipSw.checked = appSettings.autoClip;
+      if (histSw) histSw.checked = appSettings.showHistory;
+      if (histSec) histSec.classList.toggle("hidden", !appSettings.showHistory);
+      if (!appSettings.autoClip && clipBanner) clipBanner.classList.remove("active");
+      applyQualityPillUI(appSettings.defaultQuality);
+    }
+
+    function openSettings() {
+      const backdrop = document.getElementById("settingsBackdrop");
+      if (backdrop) backdrop.classList.add("active");
+    }
+
+    function closeSettings() {
+      const backdrop = document.getElementById("settingsBackdrop");
+      if (backdrop) backdrop.classList.remove("active");
+    }
+
+    function handleBackdropClick(e) {
+      if (e && e.target && e.target.id === "settingsBackdrop") {
+        closeSettings();
+      }
+    }
+
+    function updateDefaultQualitySetting(val) {
+      if (!["720p", "1080p", "480p", "mp3"].includes(val)) return;
+      appSettings.defaultQuality = val;
+      saveSettings();
+      applyQualityPillUI(val);
+      const input = document.getElementById("urlInput");
+      if (input && input.value.trim()) {
+        scheduleFetchVideoSize(input.value, selectedQuality);
+      }
+    }
+
+    function updateAutoClipSetting(checked) {
+      appSettings.autoClip = Boolean(checked);
+      saveSettings();
+      const banner = document.getElementById("clipboardBanner");
+      if (!appSettings.autoClip && banner) banner.classList.remove("active");
+    }
+
+    function updateShowHistorySetting(checked) {
+      appSettings.showHistory = Boolean(checked);
+      saveSettings();
+      const histSec = document.getElementById("historySection");
+      if (histSec) histSec.classList.toggle("hidden", !appSettings.showHistory);
+    }
+
+    function resetAppSettings() {
+      appSettings = { ...DEFAULT_SETTINGS };
+      saveSettings();
+      applySettingsToPage();
+      const input = document.getElementById("urlInput");
+      if (input && input.value.trim()) {
+        scheduleFetchVideoSize(input.value, selectedQuality);
+      }
+    }
 
     function setAvatarGif(state) {
       const img = document.getElementById("avatarImg");
@@ -1880,7 +2168,10 @@
       }
     }
 
+    loadSettings();
+    applySettingsToPage();
     renderHistory();
+
     try {
       fetch(SERVER_URL).then(r => {
         const dot = document.getElementById("serverDot");
@@ -1889,6 +2180,7 @@
     } catch {}
 
     setTimeout(async () => {
+      if (!appSettings.autoClip) return;
       const input = document.getElementById("urlInput");
       const banner = document.getElementById("clipboardBanner");
       const txt = await readClip();
