@@ -1313,6 +1313,20 @@
     let wakeLock = null;
     let memHistory = [];
 
+    (function autoCheckLatestUI() {
+      try {
+        const sessionKey = "zeina_auto_refreshed_v87";
+        const alreadyRefreshed = sessionStorage.getItem(sessionKey);
+        const currentUrl = new URL(window.location.href);
+
+        if (!alreadyRefreshed && !currentUrl.searchParams.has("boot_sync")) {
+          sessionStorage.setItem(sessionKey, "1");
+          currentUrl.searchParams.set("boot_sync", Date.now().toString());
+          window.location.replace(currentUrl.toString());
+        }
+      } catch {}
+    })();
+
     function forceRefreshUI() {
       const btn = document.getElementById("refreshUiBtn");
       if (btn) btn.classList.add("refreshing");
