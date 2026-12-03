@@ -406,7 +406,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 6px;
+      gap: 5px;
       overflow: hidden;
     }
 
@@ -423,6 +423,12 @@
       font-size: 12px;
       color: var(--muted);
       direction: ltr;
+    }
+
+    .video-size-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
     }
 
     .listen-btn {
@@ -510,17 +516,18 @@
       gap: 8px;
       align-items: center;
       width: 100%;
+      flex-wrap: wrap;
     }
 
     .download-btn {
       flex: 1 1 auto;
-      min-width: 0;
+      min-width: 140px;
       height: 52px;
       border-radius: 16px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: linear-gradient(135deg, var(--accent), var(--accent-dark));
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 8px 20px var(--accent-glow);
@@ -535,16 +542,48 @@
       opacity: 0.65;
     }
 
+    .pause-btn {
+      display: none;
+      flex-shrink: 0;
+      height: 52px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.14);
+      color: #d97706;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    body.dark .pause-btn {
+      color: #fbbf24;
+    }
+
+    .pause-btn.active {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .pause-btn.paused {
+      border-color: rgba(16, 185, 129, 0.65);
+      background: rgba(16, 185, 129, 0.16);
+      color: #10b981;
+    }
+
     .cancel-btn {
       display: none;
       flex-shrink: 0;
       height: 52px;
-      padding: 0 16px;
+      padding: 0 14px;
       border-radius: 16px;
       border: 1px solid rgba(239, 68, 68, 0.45);
       background: rgba(239, 68, 68, 0.14);
       color: #ef4444;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -863,6 +902,7 @@
         <div class="preview-info">
           <span class="platform-badge" id="platformBadge">YouTube</span>
           <span class="video-id-text" id="videoIdText"></span>
+          <span class="video-size-text" id="videoSizeText">الحجم: —</span>
         </div>
         <img id="previewThumb" class="preview-thumb" src="" alt="معاينة" onerror="this.src='zeina.jpg'" />
       </div>
@@ -882,6 +922,7 @@
 
     <div class="action-row">
       <button type="button" class="download-btn" id="downloadBtn" onclick="startDownload()">⬇ بدء التحميل</button>
+      <button type="button" class="pause-btn" id="pauseBtn" onclick="togglePauseDownload()">⏸ إيقاف مؤقت</button>
       <button type="button" class="cancel-btn" id="cancelBtn" onclick="cancelDownload()">⏹ إلغاء</button>
     </div>
 
@@ -938,11 +979,17 @@
     let wakeupTimer = null;
     let typingTimer = null;
     let urlDebounceTimer = null;
+    let infoDebounceTimer = null;
+    let infoAbortController = null;
     let isWatchingTyping = false;
     let isCelebrating = false;
     let celebrateTimer = null;
     let downloadController = null;
     let isCancelledByUser = false;
+    let isPaused = false;
+    let pauseWaiters = [];
+    let currentPct = 0;
+    let currentBaseMessage = "";
     let currentYouTubeId = "";
     let isPlayerOpen = false;
     let detectedClipUrl = "";
@@ -1101,6 +1148,51 @@
       return null;
     }
 
+    function setSizeText(txt) {
+      const el = document.getElementById("videoSizeText");
+      if (el) el.textContent = txt;
+    }
+
+    function scheduleFetchVideoSize(rawUrl, quality) {
+      clearTimeout(infoDebounceTimer);
+      if (infoAbortController) {
+        try { infoAbortController.abort(); } catch {}
+        infoAbortController = null;
+      }
+
+      const clean = extractFirstUrl(rawUrl) || (rawUrl || "").trim();
+      if (!clean || !parseVideoUrl(clean)) {
+        setSizeText("الحجم: —");
+        return;
+      }
+
+      setSizeText("الحجم: جاري الحساب...");
+      infoDebounceTimer = setTimeout(async () => {
+        infoAbortController = typeof AbortController !== "undefined" ? new AbortController() : null;
+        try {
+          const res = await fetch(SERVER_URL + "/info", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: clean, quality }),
+            signal: infoAbortController ? infoAbortController.signal : undefined
+          });
+          const data = await res.json();
+          if (!res.ok || data.status !== "success") {
+            setSizeText("الحجم: غير متاح قبل التحميل");
+            return;
+          }
+          if (typeof data.size_mb === "number" && data.size_mb > 0) {
+            setSizeText("الحجم التقديري: ~ " + data.size_mb + " MB");
+          } else {
+            setSizeText("الحجم: غير متاح قبل التحميل");
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          setSizeText("الحجم: غير متاح قبل التحميل");
+        }
+      }, 450);
+    }
+
     function applyCinematicTheme() {
       const input = document.getElementById("urlInput");
       document.body.classList.remove("theme-yt", "theme-fb", "theme-mp3");
@@ -1120,7 +1212,8 @@
       const thumb = document.getElementById("previewThumb");
       const dlBtn = document.getElementById("downloadBtn");
       const listenBtn = document.getElementById("listenBtn");
-      const info = parseVideoUrl(input ? input.value : "");
+      const rawVal = input ? input.value : "";
+      const info = parseVideoUrl(rawVal);
       applyCinematicTheme();
 
       const nextYtId = info && info.platform === "YouTube" ? info.id : "";
@@ -1135,6 +1228,7 @@
         if (vidText) vidText.textContent = "معرّف الفيديو: " + info.id;
         if (thumb) thumb.src = info.thumb;
         if (dlBtn) dlBtn.textContent = "⬇ بدء التحميل (" + info.platform + ")";
+        scheduleFetchVideoSize(rawVal, selectedQuality);
         if (listenBtn) {
           if (currentYouTubeId) {
             listenBtn.classList.add("active");
@@ -1146,6 +1240,8 @@
       } else {
         currentYouTubeId = "";
         closePreviewPlayer();
+        clearTimeout(infoDebounceTimer);
+        setSizeText("الحجم: —");
         if (card) card.classList.remove("active");
         if (listenBtn) listenBtn.classList.remove("active");
         if (dlBtn) dlBtn.textContent = "⬇ بدء التحميل";
@@ -1154,6 +1250,7 @@
 
     function clearInput() {
       clearTimeout(urlDebounceTimer);
+      clearTimeout(infoDebounceTimer);
       stopSmoothProgress();
       hideWakeupNotice();
       closePreviewPlayer();
@@ -1169,8 +1266,55 @@
       if (extBtn) extBtn.classList.remove("active");
     }
 
+    function releasePauseWaiters() {
+      const waiters = pauseWaiters.splice(0, pauseWaiters.length);
+      waiters.forEach(fn => { try { fn(); } catch {} });
+    }
+
+    async function waitIfPaused() {
+      if (!isPaused || isCancelledByUser) return;
+      await new Promise(resolve => {
+        pauseWaiters.push(resolve);
+      });
+    }
+
+    function updatePauseButtonUI() {
+      const btn = document.getElementById("pauseBtn");
+      if (!btn) return;
+      if (isPaused) {
+        btn.classList.add("paused");
+        btn.textContent = "▶ استئناف";
+      } else {
+        btn.classList.remove("paused");
+        btn.textContent = "⏸ إيقاف مؤقت";
+      }
+    }
+
+    function togglePauseDownload() {
+      const cancelBtn = document.getElementById("cancelBtn");
+      if (!cancelBtn || !cancelBtn.classList.contains("active")) return;
+
+      isPaused = !isPaused;
+      updatePauseButtonUI();
+
+      if (isPaused) {
+        stopSmoothProgress();
+        setStatus("⏸ التحميل متوقف مؤقتاً — اضغط «استئناف» للمتابعة.", Math.round(currentPct), "");
+      } else {
+        setStatus("▶ جاري استئناف التحميل...", Math.round(currentPct), "");
+        if (currentBaseMessage) {
+          startSmoothProgress(currentPct, 88, currentBaseMessage);
+        }
+        releasePauseWaiters();
+      }
+    }
+
     function cancelDownload() {
       isCancelledByUser = true;
+      isPaused = false;
+      updatePauseButtonUI();
+      releasePauseWaiters();
+
       if (downloadController) {
         try { downloadController.abort(); } catch {}
         downloadController = null;
@@ -1178,8 +1322,11 @@
       stopSmoothProgress();
       hideWakeupNotice();
       keepAwake(false);
+
+      const pauseBtn = document.getElementById("pauseBtn");
       const cancelBtn = document.getElementById("cancelBtn");
       const dlBtn = document.getElementById("downloadBtn");
+      if (pauseBtn) pauseBtn.classList.remove("active");
       if (cancelBtn) cancelBtn.classList.remove("active");
       if (dlBtn) dlBtn.disabled = false;
       setStatus("تم إلغاء التحميل.", 0, "error");
@@ -1227,6 +1374,10 @@
         selectedQuality = el.getAttribute("data-q") || "720p";
       }
       applyCinematicTheme();
+      const input = document.getElementById("urlInput");
+      if (input && input.value.trim()) {
+        scheduleFetchVideoSize(input.value, selectedQuality);
+      }
     }
 
     function openWhatsApp() {
@@ -1327,16 +1478,20 @@
 
     function startSmoothProgress(startPct, maxPct, baseMessage) {
       stopSmoothProgress();
+      currentBaseMessage = baseMessage;
       let pct = startPct;
+      currentPct = pct;
       let sec = 0;
       const msgEl = document.getElementById("statusMsg");
       const pctEl = document.getElementById("statusPct");
       const fill = document.getElementById("progressFill");
       if (fill) fill.classList.add("loading");
       smoothTimer = setInterval(() => {
+        if (isPaused) return;
         sec += 1;
         const rem = maxPct - pct;
         if (rem > 0.2) pct += Math.max(0.25, rem * 0.06);
+        currentPct = pct;
         const r = Math.min(maxPct, Math.floor(pct));
         if (msgEl) msgEl.textContent = baseMessage + " (" + sec + " ث)";
         if (pctEl) pctEl.textContent = r + "%";
@@ -1345,6 +1500,7 @@
     }
 
     function setStatus(msg, pct, type) {
+      currentPct = pct;
       const box = document.getElementById("statusBox");
       const msgEl = document.getElementById("statusMsg");
       const pctEl = document.getElementById("statusPct");
@@ -1556,6 +1712,7 @@
     async function startDownload() {
       const input = document.getElementById("urlInput");
       const dlBtn = document.getElementById("downloadBtn");
+      const pauseBtn = document.getElementById("pauseBtn");
       const cancelBtn = document.getElementById("cancelBtn");
       const shareBtn = document.getElementById("shareFileBtn");
       const extBtn = document.getElementById("extLinkBtn");
@@ -1573,10 +1730,14 @@
       const dev = getDeviceInfo();
 
       isCancelledByUser = false;
+      isPaused = false;
+      updatePauseButtonUI();
+      releasePauseWaiters();
       downloadController = typeof AbortController !== "undefined" ? new AbortController() : null;
       closePreviewPlayer();
 
       if (dlBtn) dlBtn.disabled = true;
+      if (pauseBtn) pauseBtn.classList.add("active");
       if (cancelBtn) cancelBtn.classList.add("active");
       if (shareBtn) shareBtn.classList.remove("active");
       if (extBtn) extBtn.classList.remove("active");
@@ -1587,6 +1748,9 @@
       startSmoothProgress(5, 35, "1/3 جاري استخراج رابط التحميل...");
 
       try {
+        await waitIfPaused();
+        if (isCancelledByUser) return;
+
         const metaRes = await fetch(SERVER_URL + "/download", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1603,6 +1767,9 @@
         if (!metaRes.ok || metaData.status !== "success" || !metaData.download_url) {
           throw new Error(metaData.message || "فشل استخراج رابط الفيديو.");
         }
+
+        await waitIfPaused();
+        if (isCancelledByUser) return;
 
         const rawTitle = metaData.title || ("zeina_" + Date.now());
         let cleanName = rawTitle.replace(/[\\/:*?"<>|]/g, "_").trim() || ("zeina_" + Date.now());
@@ -1630,6 +1797,9 @@
             throw new Error("فشل سحب الفيديو (" + videoRes.status + ").");
           }
 
+          await waitIfPaused();
+          if (isCancelledByUser) return;
+
           let finalBase64 = videoRes.data;
 
           if (metaData.audio_url && quality !== "mp3") {
@@ -1647,7 +1817,9 @@
             }
           }
 
+          await waitIfPaused();
           if (isCancelledByUser) return;
+
           stopSmoothProgress();
           const approxMB = ((finalBase64.length * 0.75) / (1024 * 1024)).toFixed(1);
           setStatus("3/3 جاري حفظ الملف (" + approxMB + " MB)...", 92);
@@ -1697,8 +1869,12 @@
           if (extBtn) extBtn.classList.add("active");
         }
       } finally {
+        isPaused = false;
+        updatePauseButtonUI();
+        releasePauseWaiters();
         downloadController = null;
         keepAwake(false);
+        if (pauseBtn) pauseBtn.classList.remove("active");
         if (cancelBtn) cancelBtn.classList.remove("active");
         if (dlBtn) dlBtn.disabled = false;
       }
