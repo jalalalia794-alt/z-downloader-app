@@ -65,7 +65,7 @@
       display: flex;
       justify-content: center;
       padding: 16px;
-      transition: background-color 0.3s ease;
+      transition: background-color 0.25s ease;
     }
 
     .container {
@@ -74,13 +74,12 @@
       background: var(--card);
       border-radius: 26px;
       padding: 20px;
-      box-shadow: 0 14px 36px var(--accent-glow), var(--shadow);
+      box-shadow: var(--shadow);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 16px;
       overflow: hidden;
-      transition: border-color 0.25s ease, box-shadow 0.3s ease;
     }
 
     .top-bar {
@@ -94,22 +93,15 @@
       height: 38px;
       border-radius: 50%;
       border: 1px solid var(--border);
-      background: rgba(248, 250, 252, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px rgba(15, 23, 42, 0.06);
+      background: var(--input-bg);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
       color: var(--text);
       font-size: 18px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-
-    body.dark .theme-btn {
-      background: rgba(30, 41, 59, 0.65);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.28);
+      transition: transform 0.14s ease;
     }
 
     .theme-btn:active {
@@ -128,7 +120,6 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
     .status-dot {
@@ -136,19 +127,11 @@
       height: 8px;
       border-radius: 50%;
       background-color: #f59e0b;
-      box-shadow: 0 0 6px #f59e0b;
-      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+      transition: background-color 0.2s ease;
     }
 
     .status-dot.online {
       background-color: #10b981;
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
-      animation: dotPulse 2.2s infinite ease-in-out;
-    }
-
-    @keyframes dotPulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.22); opacity: 0.75; }
     }
 
     .header {
@@ -177,33 +160,26 @@
       background-color: #ffffff;
       border: 3px solid var(--accent);
       box-shadow: 0 0 0 4px var(--accent-glow), 0 8px 20px var(--accent-glow);
-      animation: avatarFloat 4s ease-in-out infinite;
-      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease, filter 0.3s ease;
-    }
-
-    @keyframes avatarFloat {
-      0%, 100% { box-shadow: 0 0 0 4px var(--accent-glow), 0 8px 20px var(--accent-glow); }
-      50% { box-shadow: 0 0 0 7px var(--accent-glow), 0 10px 24px var(--accent-glow); }
+      will-change: transform;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
     .avatar-stage.watching .avatar {
-      transform: scale(1.06) rotate(-2deg);
+      transform: scale(1.05) rotate(-2deg);
     }
 
     .avatar-stage.watching.look-right .avatar {
-      transform: scale(1.06) rotate(2deg);
+      transform: scale(1.05) rotate(2deg);
     }
 
     .avatar-stage.sleeping .avatar {
       border-color: #64748b;
-      box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.2), 0 8px 20px rgba(0, 0, 0, 0.35);
       filter: brightness(0.94);
     }
 
     .avatar-stage.celebrating .avatar {
       transform: scale(1.08);
       border-color: #10b981;
-      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.24), 0 10px 24px rgba(16, 185, 129, 0.35);
     }
 
     .title {
@@ -231,11 +207,6 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.16s ease, opacity 0.2s ease;
-    }
-
-    .clipboard-banner:active {
-      transform: scale(0.98);
     }
 
     .clipboard-banner.active {
@@ -265,14 +236,12 @@
       background: var(--input-bg);
       color: var(--text);
       padding: 0 12px;
-      font-size: 13px;
+      font-size: 14px;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .search-input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
     .search-btn {
@@ -280,25 +249,14 @@
       height: 44px;
       padding: 0 14px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: linear-gradient(135deg, rgba(159, 18, 57, 0.88), rgba(136, 19, 55, 0.94));
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
       color: #fff;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 16px var(--accent-glow);
-      transition: transform 0.16s ease, opacity 0.2s ease;
-    }
-
-    body.theme-fb .search-btn {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.88), rgba(37, 99, 235, 0.94));
-    }
-
-    body.theme-mp3 .search-btn {
-      background: linear-gradient(135deg, rgba(167, 139, 250, 0.88), rgba(139, 92, 246, 0.94));
+      transition: transform 0.14s ease;
     }
 
     .search-btn:active {
@@ -328,11 +286,6 @@
       background: var(--input-bg);
       cursor: pointer;
       text-align: right;
-      transition: transform 0.16s ease, border-color 0.2s ease;
-    }
-
-    .search-item:active {
-      transform: scale(0.98);
     }
 
     .search-item:hover {
@@ -390,12 +343,10 @@
       font-size: 13px;
       direction: ltr;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .url-input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
     .icon-btn {
@@ -404,21 +355,13 @@
       padding: 0 12px;
       border-radius: 14px;
       border: 1px solid var(--border);
-      background: rgba(248, 250, 252, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 10px rgba(15, 23, 42, 0.05);
+      background: var(--input-bg);
       color: var(--text);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-
-    body.dark .icon-btn {
-      background: rgba(15, 23, 42, 0.62);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: transform 0.14s ease, border-color 0.15s ease;
     }
 
     .icon-btn:active {
@@ -437,8 +380,6 @@
       border-radius: 16px;
       border: 1.5px solid var(--accent);
       background: var(--input-bg);
-      box-shadow: 0 6px 18px var(--accent-glow);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .preview-card.active {
@@ -458,7 +399,6 @@
       object-fit: cover;
       background: #000;
       flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
     }
 
     .preview-info {
@@ -477,7 +417,6 @@
       background: var(--accent);
       padding: 3px 10px;
       border-radius: 999px;
-      box-shadow: 0 3px 10px var(--accent-glow);
     }
 
     .video-id-text {
@@ -496,17 +435,10 @@
       border-radius: 12px;
       border: 1px solid var(--accent);
       background: var(--accent-glow);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       color: var(--accent);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.16s ease, background 0.2s ease;
-    }
-
-    .listen-btn:active {
-      transform: scale(0.97);
     }
 
     .listen-btn.active {
@@ -544,10 +476,7 @@
       height: 44px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(248, 250, 252, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 10px rgba(15, 23, 42, 0.05);
+      background: var(--input-bg);
       color: var(--text);
       font-size: 12px;
       font-weight: 700;
@@ -557,12 +486,7 @@
       align-items: center;
       justify-content: center;
       line-height: 1.2;
-      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    body.dark .q-pill {
-      background: rgba(15, 23, 42, 0.62);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: transform 0.14s ease, background-color 0.15s ease, color 0.15s ease;
     }
 
     .q-pill:active {
@@ -576,18 +500,9 @@
     }
 
     .q-pill.active {
-      background: linear-gradient(135deg, rgba(159, 18, 57, 0.88), rgba(136, 19, 55, 0.94));
-      border-color: rgba(255, 255, 255, 0.28);
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      border-color: transparent;
       color: #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 16px var(--accent-glow);
-    }
-
-    body.theme-fb .q-pill.active {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.88), rgba(37, 99, 235, 0.94));
-    }
-
-    body.theme-mp3 .q-pill.active {
-      background: linear-gradient(135deg, rgba(167, 139, 250, 0.88), rgba(139, 92, 246, 0.94));
     }
 
     .action-row {
@@ -602,24 +517,14 @@
       min-width: 0;
       height: 52px;
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: linear-gradient(135deg, rgba(159, 18, 57, 0.88), rgba(136, 19, 55, 0.95));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
       color: #fff;
       font-size: 16px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 10px 22px var(--accent-glow);
-      transition: transform 0.16s ease, opacity 0.2s ease, box-shadow 0.25s ease;
-    }
-
-    body.theme-fb .download-btn {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.88), rgba(37, 99, 235, 0.95));
-    }
-
-    body.theme-mp3 .download-btn {
-      background: linear-gradient(135deg, rgba(167, 139, 250, 0.88), rgba(139, 92, 246, 0.95));
+      box-shadow: 0 8px 20px var(--accent-glow);
+      transition: transform 0.14s ease, opacity 0.15s ease;
     }
 
     .download-btn:active:not(:disabled) {
@@ -638,18 +543,11 @@
       border-radius: 16px;
       border: 1px solid rgba(239, 68, 68, 0.45);
       background: rgba(239, 68, 68, 0.14);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       color: #ef4444;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.16s ease, background 0.2s ease;
-    }
-
-    .cancel-btn:active {
-      transform: scale(0.95);
     }
 
     .cancel-btn.active {
@@ -757,11 +655,6 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.16s ease;
-    }
-
-    .share-file-btn:active {
-      transform: scale(0.97);
     }
 
     .share-file-btn.active {
@@ -782,11 +675,6 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.16s ease;
-    }
-
-    .ext-link-btn:active {
-      transform: scale(0.97);
     }
 
     .ext-link-btn.active {
@@ -807,11 +695,6 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease;
-    }
-
-    .clear-btn:active {
-      transform: scale(0.95);
     }
 
     .history-list {
@@ -829,11 +712,6 @@
       flex-direction: column;
       gap: 5px;
       cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.2s ease;
-    }
-
-    .history-item:active {
-      transform: scale(0.98);
     }
 
     .history-item:hover {
@@ -923,11 +801,6 @@
       border: none;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
-      transition: transform 0.16s ease;
-    }
-
-    .wa-btn:active {
-      transform: scale(0.96);
     }
   </style>
 </head>
@@ -968,7 +841,7 @@
           id="searchInput"
           class="search-input"
           placeholder="اكتب اسم المقطع أو الأغنية..."
-          oninput="onTypingActivity(this)"
+          oninput="onSearchInput()"
           onkeydown="if(event.key==='Enter'){searchYouTube();}"
         />
         <button type="button" class="search-btn" id="searchBtn" onclick="searchYouTube()">🔍 بحث</button>
@@ -979,7 +852,7 @@
     <div>
       <label class="section-label" for="urlInput">رابط الفيديو</label>
       <div class="input-row">
-        <input type="url" id="urlInput" class="url-input" placeholder="https://www.youtube.com/watch?v=..." oninput="onTypingActivity(this); onUrlChanged();" />
+        <input type="url" id="urlInput" class="url-input" placeholder="https://www.youtube.com/watch?v=..." oninput="onUrlInput()" />
         <button type="button" class="icon-btn" id="clearBtn" onclick="clearInput()">✕</button>
         <button type="button" class="icon-btn" id="pasteBtn" onclick="pasteFromClipboard()">لصق</button>
       </div>
@@ -1064,8 +937,10 @@
     let smoothTimer = null;
     let wakeupTimer = null;
     let typingTimer = null;
-    let celebrateTimer = null;
+    let urlDebounceTimer = null;
+    let isWatchingTyping = false;
     let isCelebrating = false;
+    let celebrateTimer = null;
     let downloadController = null;
     let isCancelledByUser = false;
     let currentYouTubeId = "";
@@ -1094,28 +969,41 @@
 
     function syncCharacterMood() {
       const stage = document.getElementById("avatarStage");
-      if (!stage) return;
-      if (isCelebrating) return;
+      if (!stage || isCelebrating || isWatchingTyping) return;
       const isDark = document.body.classList.contains("dark");
       stage.classList.toggle("sleeping", isDark);
       setAvatarGif(isDark ? "sleeping" : "normal");
     }
 
-    function onTypingActivity(el) {
+    function onSearchInput() {
       const stage = document.getElementById("avatarStage");
       if (!stage || isCelebrating) return;
+
+      if (!isWatchingTyping) {
+        isWatchingTyping = true;
+        stage.classList.remove("sleeping");
+        stage.classList.add("watching");
+        setAvatarGif("normal");
+      }
+
       clearTimeout(typingTimer);
-
-      const len = el && el.value ? el.value.length : 0;
-      stage.classList.remove("sleeping");
-      stage.classList.add("watching");
-      stage.classList.toggle("look-right", len % 2 === 1);
-      setAvatarGif("normal");
-
       typingTimer = setTimeout(() => {
+        isWatchingTyping = false;
         stage.classList.remove("watching", "look-right");
         syncCharacterMood();
-      }, 1400);
+      }, 1200);
+    }
+
+    function onUrlInput() {
+      onSearchInput();
+      clearTimeout(urlDebounceTimer);
+      urlDebounceTimer = setTimeout(() => {
+        const banner = document.getElementById("clipboardBanner");
+        const extBtn = document.getElementById("extLinkBtn");
+        if (banner) banner.classList.remove("active");
+        if (extBtn) extBtn.classList.remove("active");
+        updatePreview();
+      }, 220);
     }
 
     function triggerDownloadOkCelebration() {
@@ -1123,6 +1011,7 @@
       if (!stage) return;
       clearTimeout(celebrateTimer);
       clearTimeout(typingTimer);
+      isWatchingTyping = false;
       isCelebrating = true;
       stage.classList.remove("sleeping", "watching", "look-right");
       stage.classList.add("celebrating");
@@ -1263,15 +1152,8 @@
       }
     }
 
-    function onUrlChanged() {
-      const banner = document.getElementById("clipboardBanner");
-      const extBtn = document.getElementById("extLinkBtn");
-      if (banner) banner.classList.remove("active");
-      if (extBtn) extBtn.classList.remove("active");
-      updatePreview();
-    }
-
     function clearInput() {
+      clearTimeout(urlDebounceTimer);
       stopSmoothProgress();
       hideWakeupNotice();
       closePreviewPlayer();
@@ -1729,7 +1611,6 @@
 
         const plugins = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins : null;
 
-        // الوضع الأول: داخل Capacitor APK الأصلي
         if (plugins && plugins.CapacitorHttp && plugins.Filesystem) {
           const reqHeaders = {
             "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
@@ -1793,7 +1674,6 @@
           return;
         }
 
-        // الوضع الثاني: FreeWebToApk WebView أو المتصفح المباشر
         setStatus("2/2 جاري إرسال الملف لمدير التنزيلات: " + cleanName + "...", 75);
         triggerBrowserDownload(metaData.download_url, cleanName);
 
