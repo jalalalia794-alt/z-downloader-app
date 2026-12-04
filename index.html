@@ -1145,7 +1145,7 @@
 
       <span class="version-badge" title="حالة السيرفر">
         <span class="status-dot" id="serverDot"></span>
-        v8.7
+        v8.8
       </span>
     </div>
 
@@ -1200,10 +1200,10 @@
       <div class="avatar-stage" id="avatarStage">
         <img
           id="avatarImg"
-          src="zeina_normal.gif?v=8.7"
+          src="zeina_normal.gif?v=8.8"
           alt="Z-downloader"
           class="avatar"
-          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='zeina.jpg?v=8.7';}"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='zeina.jpg?v=8.8';}"
         />
       </div>
       <h1 class="title">Z-downloader</h1>
@@ -1254,7 +1254,7 @@
           <span class="video-id-text" id="videoIdText"></span>
           <span class="video-size-text" id="videoSizeText">الحجم: —</span>
         </div>
-        <img id="previewThumb" class="preview-thumb" src="" alt="معاينة" onerror="this.src='zeina.jpg?v=8.7'" />
+        <img id="previewThumb" class="preview-thumb" src="" alt="معاينة" onerror="this.src='zeina.jpg?v=8.8'" />
       </div>
       <button type="button" class="listen-btn" id="listenBtn" onclick="togglePreviewPlayer()">🎧 استماع / معاينة قبل التحميل</button>
       <div class="player-box" id="playerBox"></div>
@@ -1319,9 +1319,10 @@
     const WA_URL = "https://wa.me/963994234222?text=" + encodeURIComponent("مرحبا جلال، بخصوص تطبيق Z-downloader");
 
     const AVATAR_GIFS = {
-      normal: "zeina_normal.gif?v=8.7",
-      sleeping: "zeina_sleeping.gif?v=8.7",
-      success: "zeina_success.gif?v=8.7"
+      normal: "zeina_normal.gif?v=8.8",
+      typing: "zeina_typing.gif?v=8.8",
+      sleeping: "zeina_sleeping.gif?v=8.8",
+      success: "zeina_success.gif?v=8.8"
     };
 
     const DEFAULT_SETTINGS = {
@@ -1358,7 +1359,7 @@
 
     (function autoCheckLatestUI() {
       try {
-        const sessionKey = "zeina_auto_refreshed_v87";
+        const sessionKey = "zeina_auto_refreshed_v88";
         const alreadyRefreshed = sessionStorage.getItem(sessionKey);
         const currentUrl = new URL(window.location.href);
 
@@ -1531,7 +1532,7 @@
         isWatchingTyping = true;
         stage.classList.remove("sleeping");
         stage.classList.add("watching");
-        setAvatarGif("normal");
+        setAvatarGif("typing");
       }
 
       clearTimeout(typingTimer);
@@ -1664,7 +1665,7 @@
       if (!cleanUrl) return null;
       const yt = cleanUrl.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
       if (yt) return { platform: "YouTube", id: yt[1], thumb: "https://i.ytimg.com/vi/" + yt[1] + "/hqdefault.jpg" };
-      if (/facebook\.com|fb\.watch/i.test(cleanUrl)) return { platform: "Facebook", id: "Facebook Video", thumb: "zeina.jpg?v=8.7" };
+      if (/facebook\.com|fb\.watch/i.test(cleanUrl)) return { platform: "Facebook", id: "Facebook Video", thumb: "zeina.jpg?v=8.8" };
       return null;
     }
 
@@ -2121,7 +2122,7 @@
           row.className = "search-item";
           const metaParts = [item.channel, item.duration].filter(Boolean).join(" • ");
           row.innerHTML =
-            '<img src="' + (item.thumb || "zeina.jpg?v=8.7") + '" class="search-thumb" alt="" onerror="this.src=\'zeina.jpg?v=8.7\'" />' +
+            '<img src="' + (item.thumb || "zeina.jpg?v=8.8") + '" class="search-thumb" alt="" onerror="this.src=\'zeina.jpg?v=8.8\'" />' +
             '<div class="search-meta">' +
               '<div class="search-title">' + (item.title || "") + '</div>' +
               (metaParts ? '<div class="search-sub">' + metaParts + '</div>' : '') +
