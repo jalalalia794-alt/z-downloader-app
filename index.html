@@ -351,6 +351,50 @@
       color: var(--muted);
     }
 
+    .color-swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      padding: 0;
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .swatch-btn.swatch-default {
+      background: conic-gradient(from 45deg, #e11d48, #3b82f6, #10b981, #f59e0b, #e11d48);
+    }
+
+    .swatch-btn.swatch-crimson {
+      background: #be123c;
+    }
+
+    .swatch-btn.swatch-emerald {
+      background: #059669;
+    }
+
+    .swatch-btn.swatch-ocean {
+      background: #0284c7;
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.9);
+    }
+
+    .swatch-btn.active {
+      transform: scale(1.1);
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--accent);
+    }
+
     .setting-select {
       height: 36px;
       padding: 0 10px;
@@ -1329,12 +1373,12 @@
             <span class="setting-name">الثيم اللوني</span>
             <span class="setting-desc">اختيار لوحة ألوان إضافية للواجهة</span>
           </div>
-          <select id="colorThemeSelect" class="setting-select" onchange="updateColorThemeSetting(this.value)">
-            <option value="default">افتراضي المنصة</option>
-            <option value="crimson">شفق عنابي دافئ</option>
-            <option value="emerald">زمردي هادئ</option>
-            <option value="ocean">أزرق ليلي عميق</option>
-          </select>
+          <div class="color-swatches" id="colorSwatches" role="radiogroup" aria-label="الثيم اللوني">
+            <button type="button" class="swatch-btn swatch-default active" data-palette="default" title="افتراضي المنصة" aria-label="افتراضي المنصة" onclick="updateColorThemeSetting('default')"></button>
+            <button type="button" class="swatch-btn swatch-crimson" data-palette="crimson" title="شفق عنابي دافئ" aria-label="شفق عنابي دافئ" onclick="updateColorThemeSetting('crimson')"></button>
+            <button type="button" class="swatch-btn swatch-emerald" data-palette="emerald" title="زمردي هادئ" aria-label="زمردي هادئ" onclick="updateColorThemeSetting('emerald')"></button>
+            <button type="button" class="swatch-btn swatch-ocean" data-palette="ocean" title="أزرق ليلي عميق" aria-label="أزرق ليلي عميق" onclick="updateColorThemeSetting('ocean')"></button>
+          </div>
         </div>
 
         <div class="setting-item">
@@ -1623,6 +1667,9 @@
       if (appSettings.colorTheme && appSettings.colorTheme !== "default") {
         document.body.classList.add("palette-" + appSettings.colorTheme);
       }
+      document.querySelectorAll("#colorSwatches .swatch-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-palette") === appSettings.colorTheme);
+      });
     }
 
     function applyQualityPillUI(q) {
@@ -1634,14 +1681,12 @@
     }
 
     function applySettingsToPage() {
-      const themeSel = document.getElementById("colorThemeSelect");
       const sel = document.getElementById("defaultQualitySelect");
       const clipSw = document.getElementById("autoClipSwitch");
       const histSw = document.getElementById("showHistorySwitch");
       const histSec = document.getElementById("historySection");
       const clipBanner = document.getElementById("clipboardBanner");
 
-      if (themeSel) themeSel.value = appSettings.colorTheme;
       if (sel) sel.value = appSettings.defaultQuality;
       if (clipSw) clipSw.checked = appSettings.autoClip;
       if (histSw) histSw.checked = appSettings.showHistory;
