@@ -2368,12 +2368,13 @@
     }
 
     function isFacebookError(rawMessage, platformName) {
+      if (platformName === "Facebook") return true;
+      if (platformName === "YouTube") return false;
       const lower = String(rawMessage || "").toLowerCase();
       return (
-        platformName === "Facebook" ||
         lower.includes("[facebook]") ||
-        lower.includes("no video found") ||
-        lower.includes("cookies")
+        lower.includes("facebook.com") ||
+        lower.includes("fb.watch")
       );
     }
 
