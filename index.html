@@ -120,8 +120,10 @@
 
     .refresh-center-wrap {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
+      justify-content: center;
+      gap: 8px;
       width: 100%;
       margin-top: 2px;
       margin-bottom: -2px;
@@ -129,47 +131,101 @@
 
     .refresh-ui-btn {
       position: relative;
-      border: 2px solid var(--accent);
-      background: var(--input-bg);
-      padding: 7px 17px;
+      border: none;
+      background: transparent;
+      padding: 2.5px;
       border-radius: 999px;
       cursor: pointer;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 0 0 var(--accent-glow);
-      animation: pulseBorder 1.8s ease-in-out infinite;
-      transition: transform 0.15s ease, background-color 0.2s ease;
+      animation: gentlePulse 2s ease-in-out infinite;
+      transition: transform 0.15s ease;
     }
 
     .refresh-ui-btn:active {
       transform: scale(0.95);
     }
 
-    @keyframes pulseBorder {
-      0%, 100% {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 0 var(--accent-glow), 0 4px 14px var(--accent-glow);
-      }
-      50% {
-        border-color: var(--accent-dark);
-        box-shadow: 0 0 0 7px rgba(159, 18, 57, 0), 0 6px 18px var(--accent-glow);
-      }
+    .refresh-ui-btn::before {
+      content: "";
+      position: absolute;
+      inset: -160% -30%;
+      background: conic-gradient(
+        from 0deg,
+        #ff2a5f,
+        #ff9f1c,
+        #ffe66d,
+        #2ec4b6,
+        #3a86ff,
+        #9b5de5,
+        #ff2a5f
+      );
+      animation: rgbBorderSpin 2.4s linear infinite;
     }
 
-    .refresh-ui-btn.refreshing {
-      animation: pulseBorder 0.65s ease-in-out infinite;
-      background: var(--accent-glow);
+    .refresh-ui-btn.refreshing::before {
+      animation: rgbBorderSpin 0.65s linear infinite;
+    }
+
+    @keyframes rgbBorderSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 14px rgba(58, 134, 255, 0.22);
+      }
+      50% {
+        transform: scale(1.028);
+        box-shadow: 0 6px 20px rgba(255, 42, 95, 0.28);
+      }
     }
 
     .refresh-ui-label {
       position: relative;
       z-index: 1;
-      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6.5px 17px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--text);
       font-size: 12.5px;
       font-weight: 800;
       letter-spacing: 0.1px;
       white-space: nowrap;
+    }
+
+    .ui-toast {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #059669;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    body.dark .ui-toast {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .ui-toast.show {
+      display: inline-flex;
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .version-badge {
@@ -1097,6 +1153,7 @@
       <button type="button" class="refresh-ui-btn" id="refreshUiBtn" onclick="forceRefreshUI()" title="تحديث الواجهة">
         <span class="refresh-ui-label">تحديث الواجهة</span>
       </button>
+      <div class="ui-toast" id="uiToast">تم تحديث واجهة التطبيق</div>
     </div>
 
     <div class="settings-backdrop" id="settingsBackdrop" onclick="handleBackdropClick(event)">
@@ -1313,9 +1370,25 @@
       } catch {}
     })();
 
+    function showRefreshedToastIfNeeded() {
+      try {
+        if (sessionStorage.getItem("zeina_just_refreshed") === "1") {
+          sessionStorage.removeItem("zeina_just_refreshed");
+          const toast = document.getElementById("uiToast");
+          if (toast) {
+            toast.classList.add("show");
+            setTimeout(() => {
+              toast.classList.remove("show");
+            }, 3000);
+          }
+        }
+      } catch {}
+    }
+
     function forceRefreshUI() {
       const btn = document.getElementById("refreshUiBtn");
       if (btn) btn.classList.add("refreshing");
+      try { sessionStorage.setItem("zeina_just_refreshed", "1"); } catch {}
       try {
         if ("caches" in window) {
           caches.keys().then(names => {
@@ -1331,7 +1404,7 @@
         } catch {
           window.location.reload();
         }
-      }, 450);
+      }, 650);
     }
 
     function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -2354,6 +2427,7 @@
     loadSettings();
     applySettingsToPage();
     renderHistory();
+    showRefreshedToastIfNeeded();
 
     try {
       fetch(SERVER_URL).then(r => {
