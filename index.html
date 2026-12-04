@@ -2309,11 +2309,136 @@
     }
 
     function formatFriendlyError(rawMessage, platformName) {
-      const msg = String(rawMessage || "");
+      const msg = String(rawMessage || "").trim();
       if (isFacebookError(msg, platformName)) {
-        return "تعذّر الوصول لمقطع فيسبوك أو الريلز. تأكد أن المقطع عام وليس خاصاً أو مقيداً بحساب، أو افتح الرابط في نافذة خارجية للتحقق.";
+        return "تعذّر الوصول لمقطع فيسبوك. تأكد أن المقطع عام.";
       }
-      return msg || "حدث خطأ غير متوقع أثناء التحميل.";
+      if (platformName === "YouTube") {
+        if (/429|quota|limit/i.test(msg)) {
+          return "نفدت حصة الاستخراج المؤقتة ليوتيوب، جرّب مرة ثانية بعد قليل.";
+        }
+        if (/bot|sign in|cookies|ssl|certificate|connectionpool/i.test(msg)) {
+          return "تعذّر سحب مقطع يوتيوب حالياً بسبب قيود الحماية المؤقتة.";
+        }
+      }
+      const firstLine = msg.split("\n")[0].replace(/\s*https?:\/\/\S+/g, "").trim();
+      if (!firstLine) return "تعذّر إتمام التحميل حالياً.";
+      return firstLine.length > 110 ? firstLine.slice(0, 107).trim() + "..." : firstLine;
+    }
+
+    async function extractYouTubeViaMobileCapacitor(videoId, quality, capHttp) {
+      if (!capHttp || !videoId) return null;
+
+      const qLower = String(quality || "720p").toLowerCase();
+      const isAudioOnly = qLower.includes("mp3");
+      const targetHeight = qLower.includes("1080") ? 1080 : (qLower.includes("480") ? 480 : 720);
+
+      const clients = [
+        {
+          context: {
+            client: {
+              clientName: "ANDROID",
+              clientVersion: "19.29.37",
+              androidSdkVersion: 33,
+              hl: "ar",
+              gl: "SY"
+            }
+          },
+          userAgent: "com.google.android.youtube/19.29.37 (Linux; U; Android 13; SM-G985F) gzip"
+        },
+        {
+          context: {
+            client: {
+              clientName: "MWEB",
+              clientVersion: "2.20240725.01.00",
+              hl: "ar",
+              gl: "SY"
+            }
+          },
+          userAgent: "Mozilla/5.0 (Linux; Android 13; SM-G985F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+        }
+      ];
+
+      let title = "zeina_" + videoId;
+      let streamingData = null;
+
+      for (const cfg of clients) {
+        try {
+          const res = await capHttp.post({
+            url: "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+            headers: {
+              "Content-Type": "application/json",
+              "User-Agent": cfg.userAgent,
+              "X-YouTube-Client-Name": cfg.context.client.clientName === "ANDROID" ? "3" : "2",
+              "X-YouTube-Client-Version": cfg.context.client.clientVersion
+            },
+            data: {
+              videoId,
+              context: cfg.context,
+              contentCheckOk: true,
+              racyCheckOk: true
+            }
+          });
+
+          const body = typeof res.data === "string" ? JSON.parse(res.data) : res.data;
+          if (!body || typeof body !== "object") continue;
+
+          if (body.videoDetails && body.videoDetails.title) {
+            title = body.videoDetails.title;
+          }
+
+          if (body.streamingData && (Array.isArray(body.streamingData.formats) || Array.isArray(body.streamingData.adaptiveFormats))) {
+            streamingData = body.streamingData;
+            break;
+          }
+        } catch {}
+      }
+
+      if (!streamingData) return null;
+
+      const progressive = (streamingData.formats || []).filter(f => f && f.url);
+      const adaptive = (streamingData.adaptiveFormats || []).filter(f => f && f.url);
+
+      const audioList = adaptive
+        .filter(f => String(f.mimeType || "").includes("audio/"))
+        .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
+
+      const bestAudioUrl = audioList.length ? audioList[0].url : null;
+
+      if (isAudioOnly) {
+        const m4aAudio = audioList.find(f => String(f.mimeType || "").includes("mp4a") || String(f.mimeType || "").includes("mp4"));
+        const chosenAudio = (m4aAudio && m4aAudio.url) || bestAudioUrl;
+        if (chosenAudio) {
+          return { title, download_url: chosenAudio };
+        }
+        return null;
+      }
+
+      if (progressive.length) {
+        const sortedProg = [...progressive].sort(
+          (a, b) => Math.abs((a.height || 720) - targetHeight) - Math.abs((b.height || 720) - targetHeight)
+        );
+        return { title, download_url: sortedProg[0].url };
+      }
+
+      const videoOnly = adaptive
+        .filter(f => String(f.mimeType || "").includes("video/") && String(f.mimeType || "").includes("mp4"))
+        .sort((a, b) => {
+          const diffA = Math.abs((a.height || 720) - targetHeight);
+          const diffB = Math.abs((b.height || 720) - targetHeight);
+          if (diffA !== diffB) return diffA - diffB;
+          return (b.bitrate || 0) - (a.bitrate || 0);
+        });
+
+      if (videoOnly.length) {
+        return {
+          title,
+          download_url: videoOnly[0].url,
+          audio_url: bestAudioUrl
+        };
+      }
+
+      return null;
     }
 
     function runPopularSearch(keyword) {
@@ -2403,7 +2528,8 @@
       } catch (err) {
         hideWakeupNotice();
         if (box) {
-          box.innerHTML = '<div class="status-msg error" style="padding:8px;">' + (err && err.message ? err.message : "خطأ أثناء البحث") + '</div>';
+          const shortErr = formatFriendlyError(err && err.message ? err.message : "خطأ أثناء البحث", "YouTube");
+          box.innerHTML = '<div class="status-msg error" style="padding:8px;">' + shortErr + '</div>';
         }
       } finally {
         if (btn) {
@@ -2529,6 +2655,7 @@
       const platform = info ? info.platform : "Video";
       const ext = quality === "mp3" ? ".mp3" : ".mp4";
       const dev = getDeviceInfo();
+      const plugins = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins : null;
 
       isDownloadRunning = true;
       isCancelledByUser = false;
@@ -2550,29 +2677,39 @@
       lastFailedUrl = "";
       keepAwake(true);
       showWakeupNotice();
-      setStatus("1/3 جاري الاتصال بالسيرفر...", 5, "", "fetch");
+      setStatus("1/3 جاري استخراج رابط التحميل...", 5, "", "fetch");
       startSmoothProgress(5, 35, "1/3 جاري استخراج رابط التحميل...", "fetch");
 
       try {
         await waitIfPaused();
         if (isCancelledByUser) return;
 
-        const metaRes = await fetch(SERVER_URL + "/download", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url, quality, device_id: dev.device_id, device_model: dev.device_model }),
-          signal: downloadController ? downloadController.signal : undefined
-        });
+        let metaData = null;
+
+        if (platform === "YouTube" && info && info.id && plugins && plugins.CapacitorHttp) {
+          metaData = await extractYouTubeViaMobileCapacitor(info.id, quality, plugins.CapacitorHttp);
+        }
+
+        if (!metaData) {
+          const metaRes = await fetch(SERVER_URL + "/download", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url, quality, device_id: dev.device_id, device_model: dev.device_model }),
+            signal: downloadController ? downloadController.signal : undefined
+          });
+          if (isCancelledByUser) return;
+          const serverJson = await metaRes.json();
+          if (!metaRes.ok || serverJson.status !== "success" || !serverJson.download_url) {
+            throw new Error(serverJson.message || "تعذّر استخراج رابط التحميل.");
+          }
+          metaData = serverJson;
+        }
+
         if (isCancelledByUser) return;
         hideWakeupNotice();
         const dot = document.getElementById("serverDot");
         if (dot) dot.classList.add("online");
-        const metaData = await metaRes.json();
         stopSmoothProgress();
-
-        if (!metaRes.ok || metaData.status !== "success" || !metaData.download_url) {
-          throw new Error(metaData.message || "فشل استخراج رابط الفيديو.");
-        }
 
         await waitIfPaused();
         if (isCancelledByUser) return;
@@ -2581,16 +2718,14 @@
         let cleanName = rawTitle.replace(/[\\/:*?"<>|]/g, "_").trim() || ("zeina_" + Date.now());
         if (!cleanName.toLowerCase().endsWith(ext)) cleanName += ext;
 
-        const plugins = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins : null;
-
         if (plugins && plugins.CapacitorHttp && plugins.Filesystem) {
           const reqHeaders = {
             "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
-            "Referer": "https://www.youtube.com/"
+            "Referer": platform === "YouTube" ? "https://www.youtube.com/" : "https://www.facebook.com/"
           };
 
-          setStatus("2/3 جاري تحميل الفيديو: " + cleanName + "...", 25, "", "download");
-          startSmoothProgress(25, 75, "2/3 جاري سحب الفيديو: " + cleanName, "download");
+          setStatus("2/3 جاري تحميل الملف: " + cleanName + "...", 25, "", "download");
+          startSmoothProgress(25, 75, "2/3 جاري سحب الملف: " + cleanName, "download");
 
           const videoRes = await plugins.CapacitorHttp.get({
             url: metaData.download_url,
@@ -2600,7 +2735,7 @@
           if (isCancelledByUser) return;
 
           if (videoRes.status !== 200 || !videoRes.data || videoRes.data.length < 5000) {
-            throw new Error("فشل سحب الفيديو (" + videoRes.status + ").");
+            throw new Error("تعذّر سحب الملف من المصدر.");
           }
 
           await waitIfPaused();
@@ -2609,7 +2744,7 @@
           let finalBase64 = videoRes.data;
 
           if (metaData.audio_url && quality !== "mp3") {
-            startSmoothProgress(75, 88, "2/3 جاري سحب مسار الصوت ودمجه...", "download");
+            startSmoothProgress(75, 88, "2/3 جاري دمج الصوت...", "download");
             const audioRes = await plugins.CapacitorHttp.get({
               url: metaData.audio_url,
               responseType: "blob",
@@ -2644,20 +2779,20 @@
           lastSavedUri = writeRes && writeRes.uri ? writeRes.uri : "";
           lastSavedTitle = rawTitle;
           saveHistory(url, platform, quality, rawTitle);
-          setStatus("تم الحفظ بالصوت والصورة (" + approxMB + " MB): Documents/" + safeFileName, 100, "success", "done");
+          setStatus("تم الحفظ (" + approxMB + " MB): Documents/" + safeFileName, 100, "success", "done");
           if (shareBtn) shareBtn.classList.add("active");
           triggerDownloadOkCelebration();
           try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch {}
           return;
         }
 
-        setStatus("2/2 جاري إرسال الملف لمدير التنزيلات: " + cleanName + "...", 75, "", "download");
+        setStatus("2/2 جاري إرسال الملف لمدير التنزيلات...", 75, "", "download");
         triggerBrowserDownload(metaData.download_url, cleanName);
 
         lastSavedUri = metaData.download_url;
         lastSavedTitle = rawTitle;
         saveHistory(url, platform, quality, rawTitle);
-        setStatus("تم بدء التنزيل بنجاح: " + cleanName + " (تحقق من إشعارات التنزيل بالهاتف)", 100, "success", "done");
+        setStatus("تم بدء التنزيل: " + cleanName, 100, "success", "done");
         if (shareBtn) {
           shareBtn.textContent = "📥 فتح رابط التحميل المباشر";
           shareBtn.classList.add("active");
