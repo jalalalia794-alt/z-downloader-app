@@ -777,12 +777,6 @@
       direction: ltr;
     }
 
-    .video-size-text {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
     .listen-btn {
       display: none;
       align-items: center;
@@ -1350,7 +1344,7 @@
 
       <span class="version-badge" title="حالة السيرفر">
         <span class="status-dot" id="serverDot"></span>
-        v8.8
+        v8.9
       </span>
     </div>
 
@@ -1418,10 +1412,10 @@
       <div class="avatar-stage" id="avatarStage">
         <img
           id="avatarImg"
-          src="zeina_normal.gif?v=8.8"
+          src="zeina_normal.gif?v=8.9"
           alt="Z-downloader"
           class="avatar"
-          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='zeina.jpg?v=8.8';}"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='zeina.jpg?v=8.9';}"
         />
       </div>
       <h1 class="title">Z-downloader</h1>
@@ -1470,9 +1464,8 @@
         <div class="preview-info">
           <span class="platform-badge" id="platformBadge">YouTube</span>
           <span class="video-id-text" id="videoIdText"></span>
-          <span class="video-size-text" id="videoSizeText">الحجم: —</span>
         </div>
-        <img id="previewThumb" class="preview-thumb" src="" alt="معاينة" onerror="this.src='zeina.jpg?v=8.8'" />
+        <img id="previewThumb" class="preview-thumb" src="" alt="معاينة" onerror="this.src='zeina.jpg?v=8.9'" />
       </div>
       <button type="button" class="listen-btn" id="listenBtn" onclick="togglePreviewPlayer()">🎧 استماع / معاينة قبل التحميل</button>
       <div class="player-box" id="playerBox"></div>
@@ -1546,10 +1539,10 @@
     const WA_URL = "https://wa.me/963994234222?text=" + encodeURIComponent("مرحبا جلال، بخصوص تطبيق Z-downloader");
 
     const AVATAR_GIFS = {
-      normal: "zeina_normal.gif?v=8.8",
-      typing: "zeina_typing.gif?v=8.8",
+      normal: "zeina_normal.gif?v=8.9",
+      typing: "zeina_typing.gif?v=8.9",
       sleeping: "zeina_sleeping.gif?v=8.9",
-      success: "zeina_success.gif?v=8.8"
+      success: "zeina_success.gif?v=8.9"
     };
 
     const DEFAULT_SETTINGS = {
@@ -1565,8 +1558,6 @@
     let wakeupTimer = null;
     let typingTimer = null;
     let urlDebounceTimer = null;
-    let infoDebounceTimer = null;
-    let infoAbortController = null;
     let isWatchingTyping = false;
     let isCelebrating = false;
     let celebrateTimer = null;
@@ -1589,7 +1580,7 @@
 
     (function autoCheckLatestUI() {
       try {
-        const sessionKey = "zeina_auto_refreshed_v88";
+        const sessionKey = "zeina_auto_refreshed_v89";
         const alreadyRefreshed = sessionStorage.getItem(sessionKey);
         const currentUrl = new URL(window.location.href);
 
@@ -1724,10 +1715,6 @@
       appSettings.defaultQuality = val;
       saveSettings();
       applyQualityPillUI(val);
-      const input = document.getElementById("urlInput");
-      if (input && input.value.trim()) {
-        scheduleFetchVideoSize(input.value, selectedQuality);
-      }
     }
 
     function updateAutoClipSetting(checked) {
@@ -1748,10 +1735,6 @@
       appSettings = { ...DEFAULT_SETTINGS };
       saveSettings();
       applySettingsToPage();
-      const input = document.getElementById("urlInput");
-      if (input && input.value.trim()) {
-        scheduleFetchVideoSize(input.value, selectedQuality);
-      }
     }
 
     function setAvatarGif(state) {
@@ -1914,53 +1897,8 @@
       if (!cleanUrl) return null;
       const yt = cleanUrl.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
       if (yt) return { platform: "YouTube", id: yt[1], thumb: "https://i.ytimg.com/vi/" + yt[1] + "/hqdefault.jpg" };
-      if (/facebook\.com|fb\.watch/i.test(cleanUrl)) return { platform: "Facebook", id: "Facebook Video", thumb: "zeina.jpg?v=8.8" };
+      if (/facebook\.com|fb\.watch/i.test(cleanUrl)) return { platform: "Facebook", id: "Facebook Video", thumb: "zeina.jpg?v=8.9" };
       return null;
-    }
-
-    function setSizeText(txt) {
-      const el = document.getElementById("videoSizeText");
-      if (el) el.textContent = txt;
-    }
-
-    function scheduleFetchVideoSize(rawUrl, quality) {
-      clearTimeout(infoDebounceTimer);
-      if (infoAbortController) {
-        try { infoAbortController.abort(); } catch {}
-        infoAbortController = null;
-      }
-
-      const clean = extractFirstUrl(rawUrl) || (rawUrl || "").trim();
-      if (!clean || !parseVideoUrl(clean)) {
-        setSizeText("الحجم: —");
-        return;
-      }
-
-      setSizeText("الحجم: جاري الحساب...");
-      infoDebounceTimer = setTimeout(async () => {
-        infoAbortController = typeof AbortController !== "undefined" ? new AbortController() : null;
-        try {
-          const res = await fetch(SERVER_URL + "/info", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url: clean, quality }),
-            signal: infoAbortController ? infoAbortController.signal : undefined
-          });
-          const data = await res.json();
-          if (!res.ok || data.status !== "success") {
-            setSizeText("الحجم: غير متاح قبل التحميل");
-            return;
-          }
-          if (typeof data.size_mb === "number" && data.size_mb > 0) {
-            setSizeText("الحجم التقديري: ~ " + data.size_mb + " MB");
-          } else {
-            setSizeText("الحجم: غير متاح قبل التحميل");
-          }
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-          setSizeText("الحجم: غير متاح قبل التحميل");
-        }
-      }, 450);
     }
 
     function applyCinematicTheme() {
@@ -2065,7 +2003,6 @@
           dlBtn.textContent = "⬇ بدء التحميل (" + info.platform + ")";
           dlBtn.classList.add("ready");
         }
-        scheduleFetchVideoSize(rawVal, selectedQuality);
         if (listenBtn) {
           if (currentYouTubeId) {
             listenBtn.classList.add("active");
@@ -2077,8 +2014,6 @@
       } else {
         currentYouTubeId = "";
         closePreviewPlayer();
-        clearTimeout(infoDebounceTimer);
-        setSizeText("الحجم: —");
         if (card) card.classList.remove("active");
         if (listenBtn) listenBtn.classList.remove("active");
         if (dlBtn) {
@@ -2090,7 +2025,6 @@
 
     function clearInput() {
       clearTimeout(urlDebounceTimer);
-      clearTimeout(infoDebounceTimer);
       stopSmoothProgress();
       hideWakeupNotice();
       closePreviewPlayer();
@@ -2216,10 +2150,6 @@
         selectedQuality = el.getAttribute("data-q") || "720p";
       }
       applyCinematicTheme();
-      const input = document.getElementById("urlInput");
-      if (input && input.value.trim()) {
-        scheduleFetchVideoSize(input.value, selectedQuality);
-      }
     }
 
     function openWhatsApp() {
@@ -2455,7 +2385,7 @@
           row.className = "search-item";
           const metaParts = [item.channel, item.duration].filter(Boolean).join(" • ");
           row.innerHTML =
-            '<img src="' + (item.thumb || "zeina.jpg?v=8.8") + '" class="search-thumb" alt="" onerror="this.src=\'zeina.jpg?v=8.8\'" />' +
+            '<img src="' + (item.thumb || "zeina.jpg?v=8.9") + '" class="search-thumb" alt="" onerror="this.src=\'zeina.jpg?v=8.9\'" />' +
             '<div class="search-meta">' +
               '<div class="search-title">' + (item.title || "") + '</div>' +
               (metaParts ? '<div class="search-sub">' + metaParts + '</div>' : '') +
