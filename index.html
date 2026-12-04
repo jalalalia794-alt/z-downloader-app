@@ -19,6 +19,8 @@
       --accent: #9f1239;
       --accent-dark: #881337;
       --accent-glow: rgba(159, 18, 57, 0.14);
+      --stage-start: #0284c7;
+      --stage-end: #38bdf8;
     }
 
     body.dark {
@@ -47,6 +49,24 @@
       --accent: #a78bfa;
       --accent-dark: #8b5cf6;
       --accent-glow: rgba(167, 139, 250, 0.16);
+    }
+
+    body.palette-crimson {
+      --accent: #be123c;
+      --accent-dark: #9f1239;
+      --accent-glow: rgba(190, 18, 60, 0.18);
+    }
+
+    body.palette-emerald {
+      --accent: #059669;
+      --accent-dark: #047857;
+      --accent-glow: rgba(5, 150, 105, 0.18);
+    }
+
+    body.palette-ocean {
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-glow: rgba(2, 132, 199, 0.18);
     }
 
     * {
@@ -819,7 +839,22 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 8px 20px var(--accent-glow);
-      transition: transform 0.14s ease, opacity 0.15s ease;
+      transition: transform 0.14s ease, opacity 0.15s ease, box-shadow 0.25s ease;
+    }
+
+    .download-btn.ready:not(:disabled) {
+      animation: readySoftPulse 2.1s ease-in-out infinite;
+    }
+
+    @keyframes readySoftPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 8px 20px var(--accent-glow);
+      }
+      50% {
+        transform: scale(1.016);
+        box-shadow: 0 10px 26px var(--accent-glow), 0 0 0 4px var(--accent-glow);
+      }
     }
 
     .download-btn:active:not(:disabled) {
@@ -828,6 +863,106 @@
 
     .download-btn:disabled {
       opacity: 0.65;
+    }
+
+    .queue-add-btn {
+      display: none;
+      flex-shrink: 0;
+      height: 52px;
+      padding: 0 13px;
+      border-radius: 16px;
+      border: 1px solid var(--accent);
+      background: var(--accent-glow);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease;
+    }
+
+    .queue-add-btn.active {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .queue-add-btn:active {
+      transform: scale(0.95);
+    }
+
+    .queue-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+    }
+
+    .queue-box.active {
+      display: flex;
+    }
+
+    .queue-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+
+    .queue-item-info {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+      text-align: left;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .queue-item-q {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .queue-remove-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 4px;
+      flex-shrink: 0;
     }
 
     .pause-btn {
@@ -939,8 +1074,9 @@
 
     .status-pct {
       font-weight: 800;
-      color: #10b981;
+      color: var(--stage-start);
       direction: ltr;
+      transition: color 0.25s ease;
     }
 
     .progress-track {
@@ -954,9 +1090,34 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #10b981, #34d399, #10b981);
+      background: linear-gradient(90deg, var(--stage-start), var(--stage-end), var(--stage-start));
       background-size: 200% 100%;
-      transition: width 0.35s ease;
+      transition: width 0.35s ease, background 0.25s ease;
+    }
+
+    .status-box[data-stage="fetch"] {
+      --stage-start: #0284c7;
+      --stage-end: #38bdf8;
+    }
+
+    .status-box[data-stage="download"] {
+      --stage-start: #7c3aed;
+      --stage-end: #a78bfa;
+    }
+
+    .status-box[data-stage="save"] {
+      --stage-start: #d97706;
+      --stage-end: #fbbf24;
+    }
+
+    .status-box[data-stage="done"] {
+      --stage-start: #059669;
+      --stage-end: #34d399;
+    }
+
+    .status-box[data-stage="error"] {
+      --stage-start: #dc2626;
+      --stage-end: #f87171;
     }
 
     .progress-fill.loading {
@@ -1165,6 +1326,19 @@
 
         <div class="setting-item">
           <div class="setting-label-wrap">
+            <span class="setting-name">الثيم اللوني</span>
+            <span class="setting-desc">اختيار لوحة ألوان إضافية للواجهة</span>
+          </div>
+          <select id="colorThemeSelect" class="setting-select" onchange="updateColorThemeSetting(this.value)">
+            <option value="default">افتراضي المنصة</option>
+            <option value="crimson">شفق عنابي دافئ</option>
+            <option value="emerald">زمردي هادئ</option>
+            <option value="ocean">أزرق ليلي عميق</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label-wrap">
             <span class="setting-name">الجودة الافتراضية</span>
             <span class="setting-desc">تختارها تلقائياً عند فتح التطبيق</span>
           </div>
@@ -1272,15 +1446,24 @@
 
     <div class="action-row">
       <button type="button" class="download-btn" id="downloadBtn" onclick="startDownload()">⬇ بدء التحميل</button>
+      <button type="button" class="queue-add-btn" id="queueAddBtn" onclick="addCurrentToQueue()">➕ إضافة للقائمة</button>
       <button type="button" class="pause-btn" id="pauseBtn" onclick="togglePauseDownload()">⏸ إيقاف مؤقت</button>
       <button type="button" class="cancel-btn" id="cancelBtn" onclick="cancelDownload()">⏹ إلغاء</button>
+    </div>
+
+    <div class="queue-box" id="queueBox">
+      <div class="queue-head">
+        <span id="queueCountLabel">📋 قائمة الانتظار (0)</span>
+        <button type="button" class="clear-btn" onclick="clearDownloadQueue()">تفريغ القائمة</button>
+      </div>
+      <div class="queue-list" id="queueList"></div>
     </div>
 
     <div class="wakeup-note" id="wakeupNote">
       💤 يبدو أن السيرفر كان في وضع السكون، جاري إيقاظه الآن — قد يستغرق الأمر بضع ثوانٍ إضافية...
     </div>
 
-    <div class="status-box" id="statusBox">
+    <div class="status-box" id="statusBox" data-stage="fetch">
       <div class="status-row">
         <span class="status-msg" id="statusMsg">جاري التحضير...</span>
         <span class="status-pct" id="statusPct">0%</span>
@@ -1326,6 +1509,7 @@
     };
 
     const DEFAULT_SETTINGS = {
+      colorTheme: "default",
       defaultQuality: "720p",
       autoClip: true,
       showHistory: true
@@ -1343,9 +1527,11 @@
     let isCelebrating = false;
     let celebrateTimer = null;
     let downloadController = null;
+    let isDownloadRunning = false;
     let isCancelledByUser = false;
     let isPaused = false;
     let pauseWaiters = [];
+    let downloadQueue = [];
     let currentPct = 0;
     let currentBaseMessage = "";
     let currentYouTubeId = "";
@@ -1418,6 +1604,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           appSettings = {
+            colorTheme: ["default", "crimson", "emerald", "ocean"].includes(parsed.colorTheme) ? parsed.colorTheme : "default",
             defaultQuality: ["720p", "1080p", "480p", "mp3"].includes(parsed.defaultQuality) ? parsed.defaultQuality : "720p",
             autoClip: typeof parsed.autoClip === "boolean" ? parsed.autoClip : true,
             showHistory: typeof parsed.showHistory === "boolean" ? parsed.showHistory : true
@@ -1431,6 +1618,13 @@
       safeSet("zeina_settings", JSON.stringify(appSettings));
     }
 
+    function applyColorPaletteClass() {
+      document.body.classList.remove("palette-crimson", "palette-emerald", "palette-ocean");
+      if (appSettings.colorTheme && appSettings.colorTheme !== "default") {
+        document.body.classList.add("palette-" + appSettings.colorTheme);
+      }
+    }
+
     function applyQualityPillUI(q) {
       selectedQuality = q;
       document.querySelectorAll(".q-pill").forEach(pill => {
@@ -1440,17 +1634,20 @@
     }
 
     function applySettingsToPage() {
+      const themeSel = document.getElementById("colorThemeSelect");
       const sel = document.getElementById("defaultQualitySelect");
       const clipSw = document.getElementById("autoClipSwitch");
       const histSw = document.getElementById("showHistorySwitch");
       const histSec = document.getElementById("historySection");
       const clipBanner = document.getElementById("clipboardBanner");
 
+      if (themeSel) themeSel.value = appSettings.colorTheme;
       if (sel) sel.value = appSettings.defaultQuality;
       if (clipSw) clipSw.checked = appSettings.autoClip;
       if (histSw) histSw.checked = appSettings.showHistory;
       if (histSec) histSec.classList.toggle("hidden", !appSettings.showHistory);
       if (!appSettings.autoClip && clipBanner) clipBanner.classList.remove("active");
+      applyColorPaletteClass();
       applyQualityPillUI(appSettings.defaultQuality);
     }
 
@@ -1468,6 +1665,13 @@
       if (e && e.target && e.target.id === "settingsBackdrop") {
         closeSettings();
       }
+    }
+
+    function updateColorThemeSetting(val) {
+      if (!["default", "crimson", "emerald", "ocean"].includes(val)) return;
+      appSettings.colorTheme = val;
+      saveSettings();
+      applyColorPaletteClass();
     }
 
     function updateDefaultQualitySetting(val) {
@@ -1725,6 +1929,69 @@
       document.body.classList.add(info && info.platform === "Facebook" ? "theme-fb" : "theme-yt");
     }
 
+    function syncQueueAddButtonVisibility(hasValidUrl) {
+      const qBtn = document.getElementById("queueAddBtn");
+      if (!qBtn) return;
+      qBtn.classList.toggle("active", Boolean(isDownloadRunning && hasValidUrl));
+    }
+
+    function renderDownloadQueue() {
+      const box = document.getElementById("queueBox");
+      const listEl = document.getElementById("queueList");
+      const labelEl = document.getElementById("queueCountLabel");
+      if (!box || !listEl || !labelEl) return;
+
+      if (!downloadQueue.length) {
+        box.classList.remove("active");
+        listEl.innerHTML = "";
+        return;
+      }
+
+      box.classList.add("active");
+      labelEl.textContent = "📋 قائمة الانتظار (" + downloadQueue.length + ")";
+      listEl.innerHTML = "";
+
+      downloadQueue.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "queue-item";
+        row.innerHTML =
+          '<span class="queue-item-info">' + (idx + 1) + ". " + item.url + '</span>' +
+          '<span class="queue-item-q">' + item.quality.toUpperCase() + '</span>' +
+          '<button type="button" class="queue-remove-btn" title="حذف من القائمة" onclick="removeFromQueue(' + idx + ')">✕</button>';
+        listEl.appendChild(row);
+      });
+    }
+
+    function addCurrentToQueue() {
+      const input = document.getElementById("urlInput");
+      const rawVal = input ? input.value : "";
+      const cleanUrl = extractFirstUrl(rawVal) || (rawVal || "").trim();
+      if (!cleanUrl || !parseVideoUrl(cleanUrl)) {
+        setStatus("الرجاء إدخال رابط صالح أولاً لإضافته لقائمة الانتظار.", 0, "error");
+        return;
+      }
+
+      downloadQueue.push({ url: cleanUrl, quality: selectedQuality });
+      renderDownloadQueue();
+
+      if (input) {
+        input.value = "";
+        updatePreview();
+      }
+      setStatus("➕ تمت إضافة الرابط إلى قائمة الانتظار (" + downloadQueue.length + ").", Math.round(currentPct), "");
+    }
+
+    function removeFromQueue(index) {
+      if (index < 0 || index >= downloadQueue.length) return;
+      downloadQueue.splice(index, 1);
+      renderDownloadQueue();
+    }
+
+    function clearDownloadQueue() {
+      downloadQueue = [];
+      renderDownloadQueue();
+    }
+
     function updatePreview() {
       const input = document.getElementById("urlInput");
       const card = document.getElementById("previewCard");
@@ -1736,6 +2003,7 @@
       const rawVal = input ? input.value : "";
       const info = parseVideoUrl(rawVal);
       applyCinematicTheme();
+      syncQueueAddButtonVisibility(Boolean(info));
 
       const nextYtId = info && info.platform === "YouTube" ? info.id : "";
       if (nextYtId !== currentYouTubeId) {
@@ -1748,7 +2016,10 @@
         if (badge) badge.textContent = info.platform;
         if (vidText) vidText.textContent = "معرّف الفيديو: " + info.id;
         if (thumb) thumb.src = info.thumb;
-        if (dlBtn) dlBtn.textContent = "⬇ بدء التحميل (" + info.platform + ")";
+        if (dlBtn) {
+          dlBtn.textContent = "⬇ بدء التحميل (" + info.platform + ")";
+          dlBtn.classList.add("ready");
+        }
         scheduleFetchVideoSize(rawVal, selectedQuality);
         if (listenBtn) {
           if (currentYouTubeId) {
@@ -1765,7 +2036,10 @@
         setSizeText("الحجم: —");
         if (card) card.classList.remove("active");
         if (listenBtn) listenBtn.classList.remove("active");
-        if (dlBtn) dlBtn.textContent = "⬇ بدء التحميل";
+        if (dlBtn) {
+          dlBtn.textContent = "⬇ بدء التحميل";
+          dlBtn.classList.remove("ready");
+        }
       }
     }
 
@@ -1820,11 +2094,11 @@
 
       if (isPaused) {
         stopSmoothProgress();
-        setStatus("⏸ التحميل متوقف مؤقتاً — اضغط «استئناف» للمتابعة.", Math.round(currentPct), "");
+        setStatus("⏸ التحميل متوقف مؤقتاً — اضغط «استئناف» للمتابعة.", Math.round(currentPct), "", "download");
       } else {
-        setStatus("▶ جاري استئناف التحميل...", Math.round(currentPct), "");
+        setStatus("▶ جاري استئناف التحميل...", Math.round(currentPct), "", "download");
         if (currentBaseMessage) {
-          startSmoothProgress(currentPct, 88, currentBaseMessage);
+          startSmoothProgress(currentPct, 88, currentBaseMessage, "download");
         }
         releasePauseWaiters();
       }
@@ -1832,9 +2106,11 @@
 
     function cancelDownload() {
       isCancelledByUser = true;
+      isDownloadRunning = false;
       isPaused = false;
       updatePauseButtonUI();
       releasePauseWaiters();
+      syncQueueAddButtonVisibility(false);
 
       if (downloadController) {
         try { downloadController.abort(); } catch {}
@@ -1850,7 +2126,7 @@
       if (pauseBtn) pauseBtn.classList.remove("active");
       if (cancelBtn) cancelBtn.classList.remove("active");
       if (dlBtn) dlBtn.disabled = false;
-      setStatus("تم إلغاء التحميل.", 0, "error");
+      setStatus("تم إلغاء التحميل.", 0, "error", "error");
     }
 
     async function readClip() {
@@ -1997,9 +2273,11 @@
       if (fill) fill.classList.remove("loading");
     }
 
-    function startSmoothProgress(startPct, maxPct, baseMessage) {
+    function startSmoothProgress(startPct, maxPct, baseMessage, stageName) {
       stopSmoothProgress();
       currentBaseMessage = baseMessage;
+      const box = document.getElementById("statusBox");
+      if (box && stageName) box.setAttribute("data-stage", stageName);
       let pct = startPct;
       currentPct = pct;
       let sec = 0;
@@ -2020,13 +2298,22 @@
       }, 1000);
     }
 
-    function setStatus(msg, pct, type) {
+    function setStatus(msg, pct, type, stageName) {
       currentPct = pct;
       const box = document.getElementById("statusBox");
       const msgEl = document.getElementById("statusMsg");
       const pctEl = document.getElementById("statusPct");
       const fill = document.getElementById("progressFill");
-      if (box) box.classList.add("active");
+      if (box) {
+        box.classList.add("active");
+        if (stageName) {
+          box.setAttribute("data-stage", stageName);
+        } else if (type === "error") {
+          box.setAttribute("data-stage", "error");
+        } else if (type === "success") {
+          box.setAttribute("data-stage", "done");
+        }
+      }
       if (msgEl) {
         msgEl.textContent = msg;
         msgEl.className = "status-msg " + (type || "");
@@ -2084,7 +2371,7 @@
       const query = (input ? input.value : "").trim();
 
       if (!query) {
-        setStatus("اكتب اسم المقطع للبحث عنه في يوتيوب.", 0, "error");
+        setStatus("اكتب اسم المقطع للبحث عنه في يوتيوب.", 0, "error", "error");
         return;
       }
 
@@ -2254,34 +2541,32 @@
       }, 1500);
     }
 
-    async function startDownload() {
-      const input = document.getElementById("urlInput");
+    async function executeSingleDownload(url, quality) {
       const dlBtn = document.getElementById("downloadBtn");
       const pauseBtn = document.getElementById("pauseBtn");
       const cancelBtn = document.getElementById("cancelBtn");
       const shareBtn = document.getElementById("shareFileBtn");
       const extBtn = document.getElementById("extLinkBtn");
-      const url = extractFirstUrl(input ? input.value : "") || (input ? input.value.trim() : "");
-
-      if (!url) {
-        setStatus("الرجاء لصق رابط الفيديو أولاً.", 0, "error");
-        return;
-      }
+      const urlInput = document.getElementById("urlInput");
 
       const info = parseVideoUrl(url);
       const platform = info ? info.platform : "Video";
-      const quality = selectedQuality;
       const ext = quality === "mp3" ? ".mp3" : ".mp4";
       const dev = getDeviceInfo();
 
+      isDownloadRunning = true;
       isCancelledByUser = false;
       isPaused = false;
       updatePauseButtonUI();
       releasePauseWaiters();
       downloadController = typeof AbortController !== "undefined" ? new AbortController() : null;
       closePreviewPlayer();
+      syncQueueAddButtonVisibility(Boolean(urlInput && parseVideoUrl(urlInput.value)));
 
-      if (dlBtn) dlBtn.disabled = true;
+      if (dlBtn) {
+        dlBtn.disabled = true;
+        dlBtn.classList.remove("ready");
+      }
       if (pauseBtn) pauseBtn.classList.add("active");
       if (cancelBtn) cancelBtn.classList.add("active");
       if (shareBtn) shareBtn.classList.remove("active");
@@ -2289,8 +2574,8 @@
       lastFailedUrl = "";
       keepAwake(true);
       showWakeupNotice();
-      setStatus("1/3 جاري الاتصال بالسيرفر...", 5);
-      startSmoothProgress(5, 35, "1/3 جاري استخراج رابط التحميل...");
+      setStatus("1/3 جاري الاتصال بالسيرفر...", 5, "", "fetch");
+      startSmoothProgress(5, 35, "1/3 جاري استخراج رابط التحميل...", "fetch");
 
       try {
         await waitIfPaused();
@@ -2328,8 +2613,8 @@
             "Referer": "https://www.youtube.com/"
           };
 
-          setStatus("2/3 جاري تحميل الفيديو: " + cleanName + "...", 25);
-          startSmoothProgress(25, 75, "2/3 جاري سحب الفيديو: " + cleanName);
+          setStatus("2/3 جاري تحميل الفيديو: " + cleanName + "...", 25, "", "download");
+          startSmoothProgress(25, 75, "2/3 جاري سحب الفيديو: " + cleanName, "download");
 
           const videoRes = await plugins.CapacitorHttp.get({
             url: metaData.download_url,
@@ -2348,7 +2633,7 @@
           let finalBase64 = videoRes.data;
 
           if (metaData.audio_url && quality !== "mp3") {
-            startSmoothProgress(75, 88, "2/3 جاري سحب مسار الصوت ودمجه...");
+            startSmoothProgress(75, 88, "2/3 جاري سحب مسار الصوت ودمجه...", "download");
             const audioRes = await plugins.CapacitorHttp.get({
               url: metaData.audio_url,
               responseType: "blob",
@@ -2367,7 +2652,7 @@
 
           stopSmoothProgress();
           const approxMB = ((finalBase64.length * 0.75) / (1024 * 1024)).toFixed(1);
-          setStatus("3/3 جاري حفظ الملف (" + approxMB + " MB)...", 92);
+          setStatus("3/3 جاري حفظ الملف (" + approxMB + " MB)...", 92, "", "save");
 
           try { await plugins.Filesystem.requestPermissions(); } catch {}
 
@@ -2383,20 +2668,20 @@
           lastSavedUri = writeRes && writeRes.uri ? writeRes.uri : "";
           lastSavedTitle = rawTitle;
           saveHistory(url, platform, quality, rawTitle);
-          setStatus("تم الحفظ بالصوت والصورة (" + approxMB + " MB): Documents/" + safeFileName, 100, "success");
+          setStatus("تم الحفظ بالصوت والصورة (" + approxMB + " MB): Documents/" + safeFileName, 100, "success", "done");
           if (shareBtn) shareBtn.classList.add("active");
           triggerDownloadOkCelebration();
           try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch {}
           return;
         }
 
-        setStatus("2/2 جاري إرسال الملف لمدير التنزيلات: " + cleanName + "...", 75);
+        setStatus("2/2 جاري إرسال الملف لمدير التنزيلات: " + cleanName + "...", 75, "", "download");
         triggerBrowserDownload(metaData.download_url, cleanName);
 
         lastSavedUri = metaData.download_url;
         lastSavedTitle = rawTitle;
         saveHistory(url, platform, quality, rawTitle);
-        setStatus("تم بدء التنزيل بنجاح: " + cleanName + " (تحقق من إشعارات التنزيل بالهاتف)", 100, "success");
+        setStatus("تم بدء التنزيل بنجاح: " + cleanName + " (تحقق من إشعارات التنزيل بالهاتف)", 100, "success", "done");
         if (shareBtn) {
           shareBtn.textContent = "📥 فتح رابط التحميل المباشر";
           shareBtn.classList.add("active");
@@ -2408,20 +2693,52 @@
         stopSmoothProgress();
         hideWakeupNotice();
         const rawErr = err && err.message ? err.message : String(err || "");
-        setStatus("خطأ: " + formatFriendlyError(rawErr, platform), 0, "error");
+        setStatus("خطأ: " + formatFriendlyError(rawErr, platform), 0, "error", "error");
         if (isFacebookError(rawErr, platform) && url) {
           lastFailedUrl = url;
           if (extBtn) extBtn.classList.add("active");
         }
       } finally {
+        isDownloadRunning = false;
         isPaused = false;
         updatePauseButtonUI();
         releasePauseWaiters();
         downloadController = null;
         keepAwake(false);
+        syncQueueAddButtonVisibility(false);
         if (pauseBtn) pauseBtn.classList.remove("active");
         if (cancelBtn) cancelBtn.classList.remove("active");
-        if (dlBtn) dlBtn.disabled = false;
+        if (dlBtn) {
+          dlBtn.disabled = false;
+          if (urlInput && parseVideoUrl(urlInput.value)) {
+            dlBtn.classList.add("ready");
+          }
+        }
+      }
+    }
+
+    async function startDownload() {
+      const input = document.getElementById("urlInput");
+      const url = extractFirstUrl(input ? input.value : "") || (input ? input.value.trim() : "");
+
+      if (!url) {
+        setStatus("الرجاء لصق رابط الفيديو أولاً.", 0, "error", "error");
+        return;
+      }
+
+      if (isDownloadRunning) {
+        addCurrentToQueue();
+        return;
+      }
+
+      await executeSingleDownload(url, selectedQuality);
+
+      while (!isCancelledByUser && downloadQueue.length > 0) {
+        const nextItem = downloadQueue.shift();
+        renderDownloadQueue();
+        if (nextItem && nextItem.url) {
+          await executeSingleDownload(nextItem.url, nextItem.quality || selectedQuality);
+        }
       }
     }
 
