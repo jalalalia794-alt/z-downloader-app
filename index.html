@@ -15,7 +15,7 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --input-bg: #f8fafc;
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
       --accent: #9f1239;
       --accent-dark: #881337;
       --accent-glow: rgba(159, 18, 57, 0.14);
@@ -30,7 +30,7 @@
       --muted: #94a3b8;
       --border: #334155;
       --input-bg: #0f172a;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
     }
 
     body.theme-yt {
@@ -80,28 +80,24 @@
 
     body {
       background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 50% 0%, var(--accent-glow), transparent 62%),
-        radial-gradient(circle at 85% 90%, var(--accent-glow), transparent 55%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 16px;
-      transition: background-color 0.25s ease;
+      padding: 14px;
     }
 
     .container {
       width: 100%;
       max-width: 460px;
       background: var(--card);
-      border-radius: 26px;
-      padding: 20px;
+      border-radius: 24px;
+      padding: 18px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       overflow: hidden;
     }
 
@@ -124,18 +120,16 @@
       border-radius: 50%;
       border: 1px solid var(--border);
       background: var(--input-bg);
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
       color: var(--text);
       font-size: 18px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.14s ease;
     }
 
     .theme-btn:active {
-      transform: scale(0.92);
+      transform: scale(0.94);
     }
 
     .refresh-center-wrap {
@@ -143,109 +137,47 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       width: 100%;
-      margin-top: 2px;
-      margin-bottom: -2px;
     }
 
     .refresh-ui-btn {
-      position: relative;
-      border: none;
-      background: transparent;
-      padding: 2.5px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      padding: 7px 16px;
       border-radius: 999px;
       cursor: pointer;
-      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      animation: gentlePulse 2s ease-in-out infinite;
-      transition: transform 0.15s ease;
+      font-size: 12.5px;
+      font-weight: 800;
     }
 
     .refresh-ui-btn:active {
-      transform: scale(0.95);
-    }
-
-    .refresh-ui-btn::before {
-      content: "";
-      position: absolute;
-      inset: -160% -30%;
-      background: conic-gradient(
-        from 0deg,
-        #ff2a5f,
-        #ff9f1c,
-        #ffe66d,
-        #2ec4b6,
-        #3a86ff,
-        #9b5de5,
-        #ff2a5f
-      );
-      animation: rgbBorderSpin 2.4s linear infinite;
-    }
-
-    .refresh-ui-btn.refreshing::before {
-      animation: rgbBorderSpin 0.65s linear infinite;
-    }
-
-    @keyframes rgbBorderSpin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
-    @keyframes gentlePulse {
-      0%, 100% {
-        transform: scale(1);
-        box-shadow: 0 4px 14px rgba(58, 134, 255, 0.22);
-      }
-      50% {
-        transform: scale(1.028);
-        box-shadow: 0 6px 20px rgba(255, 42, 95, 0.28);
-      }
-    }
-
-    .refresh-ui-label {
-      position: relative;
-      z-index: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 6.5px 17px;
-      border-radius: 999px;
-      background: var(--card);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 800;
-      letter-spacing: 0.1px;
-      white-space: nowrap;
+      transform: scale(0.96);
     }
 
     .ui-toast {
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
       background: rgba(16, 185, 129, 0.14);
       border: 1px solid rgba(16, 185, 129, 0.45);
       color: #059669;
       font-size: 12px;
       font-weight: 700;
-      opacity: 0;
-      transform: translateY(-4px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
     body.dark .ui-toast {
       color: #34d399;
-      background: rgba(16, 185, 129, 0.16);
     }
 
     .ui-toast.show {
       display: inline-flex;
-      opacity: 1;
-      transform: translateY(0);
     }
 
     .version-badge {
@@ -267,7 +199,6 @@
       height: 8px;
       border-radius: 50%;
       background-color: #f59e0b;
-      transition: background-color 0.2s ease;
     }
 
     .status-dot.online {
@@ -365,34 +296,19 @@
       border: 2px solid var(--border);
       cursor: pointer;
       padding: 0;
-      position: relative;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
     .swatch-btn.swatch-default {
       background: conic-gradient(from 45deg, #e11d48, #3b82f6, #10b981, #f59e0b, #e11d48);
     }
 
-    .swatch-btn.swatch-crimson {
-      background: #be123c;
-    }
-
-    .swatch-btn.swatch-emerald {
-      background: #059669;
-    }
-
-    .swatch-btn.swatch-ocean {
-      background: #0284c7;
-    }
-
-    .swatch-btn:active {
-      transform: scale(0.9);
-    }
+    .swatch-btn.swatch-crimson { background: #be123c; }
+    .swatch-btn.swatch-emerald { background: #059669; }
+    .swatch-btn.swatch-ocean { background: #0284c7; }
 
     .swatch-btn.active {
-      transform: scale(1.1);
       border-color: var(--text);
-      box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--accent);
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--accent);
     }
 
     .setting-select {
@@ -416,7 +332,6 @@
       border-radius: 999px;
       position: relative;
       cursor: pointer;
-      transition: background-color 0.2s ease;
       flex-shrink: 0;
     }
 
@@ -433,7 +348,7 @@
       height: 18px;
       border-radius: 50%;
       background: #fff;
-      transition: transform 0.2s ease;
+      transition: transform 0.15s ease;
     }
 
     .setting-switch:checked::after {
@@ -457,59 +372,45 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .avatar-stage {
       position: relative;
-      width: 104px;
-      height: 104px;
+      width: 96px;
+      height: 96px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .avatar {
-      width: 96px;
-      height: 96px;
+      width: 90px;
+      height: 90px;
       border-radius: 50%;
       object-fit: cover;
       object-position: center 20%;
       background-color: #ffffff;
       border: 3px solid var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-glow), 0 8px 20px var(--accent-glow);
-      will-change: transform;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .avatar-stage.watching .avatar {
-      transform: scale(1.05) rotate(-2deg);
-    }
-
-    .avatar-stage.watching.look-right .avatar {
-      transform: scale(1.05) rotate(2deg);
     }
 
     .avatar-stage.sleeping .avatar {
       border-color: #64748b;
-      filter: brightness(0.94);
     }
 
     .avatar-stage.celebrating .avatar {
-      transform: scale(1.08);
       border-color: #10b981;
     }
 
     .title {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
-      letter-spacing: -0.2px;
     }
 
     .subtitle {
       font-size: 13px;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     .clipboard-banner {
@@ -534,7 +435,7 @@
     .section-label {
       font-size: 14px;
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       display: block;
     }
 
@@ -567,18 +468,13 @@
       height: 44px;
       padding: 0 14px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: none;
       background: linear-gradient(135deg, var(--accent), var(--accent-dark));
       color: #fff;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.14s ease;
-    }
-
-    .search-btn:active {
-      transform: scale(0.96);
     }
 
     .popular-chips {
@@ -597,16 +493,6 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.12s ease;
-    }
-
-    .popular-chip:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .popular-chip:active {
-      transform: scale(0.95);
     }
 
     .popular-chip.clear-chip {
@@ -620,7 +506,7 @@
       flex-direction: column;
       gap: 8px;
       margin-top: 10px;
-      max-height: 260px;
+      max-height: 240px;
       overflow-y: auto;
     }
 
@@ -638,10 +524,6 @@
       background: var(--input-bg);
       cursor: pointer;
       text-align: right;
-    }
-
-    .search-item:hover {
-      border-color: var(--accent);
     }
 
     .search-thumb {
@@ -713,15 +595,6 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.14s ease, border-color 0.15s ease;
-    }
-
-    .icon-btn:active {
-      transform: scale(0.94);
-    }
-
-    .icon-btn:hover {
-      border-color: var(--accent);
     }
 
     .preview-card {
@@ -838,11 +711,6 @@
       align-items: center;
       justify-content: center;
       line-height: 1.2;
-      transition: transform 0.14s ease, background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .q-pill:active {
-      transform: scale(0.95);
     }
 
     .q-pill span.sub {
@@ -868,35 +736,14 @@
     .download-btn {
       flex: 1 1 auto;
       min-width: 140px;
-      height: 52px;
+      height: 50px;
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: none;
       background: linear-gradient(135deg, var(--accent), var(--accent-dark));
       color: #fff;
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 8px 20px var(--accent-glow);
-      transition: transform 0.14s ease, opacity 0.15s ease, box-shadow 0.25s ease;
-    }
-
-    .download-btn.ready:not(:disabled) {
-      animation: readySoftPulse 2.1s ease-in-out infinite;
-    }
-
-    @keyframes readySoftPulse {
-      0%, 100% {
-        transform: scale(1);
-        box-shadow: 0 8px 20px var(--accent-glow);
-      }
-      50% {
-        transform: scale(1.016);
-        box-shadow: 0 10px 26px var(--accent-glow), 0 0 0 4px var(--accent-glow);
-      }
-    }
-
-    .download-btn:active:not(:disabled) {
-      transform: scale(0.97);
     }
 
     .download-btn:disabled {
@@ -906,7 +753,7 @@
     .queue-add-btn {
       display: none;
       flex-shrink: 0;
-      height: 52px;
+      height: 50px;
       padding: 0 13px;
       border-radius: 16px;
       border: 1px solid var(--accent);
@@ -916,7 +763,6 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.14s ease;
     }
 
     .queue-add-btn.active {
@@ -924,10 +770,6 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-    }
-
-    .queue-add-btn:active {
-      transform: scale(0.95);
     }
 
     .queue-box {
@@ -1006,7 +848,7 @@
     .pause-btn {
       display: none;
       flex-shrink: 0;
-      height: 52px;
+      height: 50px;
       padding: 0 14px;
       border-radius: 16px;
       border: 1px solid rgba(245, 158, 11, 0.55);
@@ -1038,7 +880,7 @@
     .cancel-btn {
       display: none;
       flex-shrink: 0;
-      height: 52px;
+      height: 50px;
       padding: 0 14px;
       border-radius: 16px;
       border: 1px solid rgba(239, 68, 68, 0.45);
@@ -1071,7 +913,6 @@
 
     body.dark .wakeup-note {
       color: #fbbf24;
-      background: rgba(245, 158, 11, 0.14);
     }
 
     .wakeup-note.active {
@@ -1114,7 +955,6 @@
       font-weight: 800;
       color: var(--stage-start);
       direction: ltr;
-      transition: color 0.25s ease;
     }
 
     .progress-track {
@@ -1128,82 +968,42 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--stage-start), var(--stage-end), var(--stage-start));
-      background-size: 200% 100%;
-      transition: width 0.35s ease, background 0.25s ease;
+      background: linear-gradient(90deg, var(--stage-start), var(--stage-end));
+      transition: width 0.25s ease;
     }
 
-    .status-box[data-stage="fetch"] {
-      --stage-start: #0284c7;
-      --stage-end: #38bdf8;
-    }
+    .status-box[data-stage="fetch"] { --stage-start: #0284c7; --stage-end: #38bdf8; }
+    .status-box[data-stage="download"] { --stage-start: #7c3aed; --stage-end: #a78bfa; }
+    .status-box[data-stage="save"] { --stage-start: #d97706; --stage-end: #fbbf24; }
+    .status-box[data-stage="done"] { --stage-start: #059669; --stage-end: #34d399; }
+    .status-box[data-stage="error"] { --stage-start: #dc2626; --stage-end: #f87171; }
 
-    .status-box[data-stage="download"] {
-      --stage-start: #7c3aed;
-      --stage-end: #a78bfa;
-    }
-
-    .status-box[data-stage="save"] {
-      --stage-start: #d97706;
-      --stage-end: #fbbf24;
-    }
-
-    .status-box[data-stage="done"] {
-      --stage-start: #059669;
-      --stage-end: #34d399;
-    }
-
-    .status-box[data-stage="error"] {
-      --stage-start: #dc2626;
-      --stage-end: #f87171;
-    }
-
-    .progress-fill.loading {
-      animation: barMove 1.4s linear infinite;
-    }
-
-    @keyframes barMove {
-      0% { background-position: 200% 0; }
-      100% { background-position: 0% 0; }
+    .share-file-btn, .ext-link-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .share-file-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      padding: 10px;
-      border-radius: 12px;
       border: 1px solid #10b981;
       background: rgba(16, 185, 129, 0.12);
       color: #10b981;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .share-file-btn.active {
-      display: flex;
     }
 
     .ext-link-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      padding: 10px;
-      border-radius: 12px;
       border: 1px solid #3b82f6;
       background: rgba(59, 130, 246, 0.12);
       color: #3b82f6;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
     }
 
-    .ext-link-btn.active {
+    .share-file-btn.active, .ext-link-btn.active {
       display: flex;
     }
 
@@ -1240,12 +1040,8 @@
       background: var(--input-bg);
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
-    }
-
-    .history-item:hover {
-      border-color: var(--accent);
     }
 
     .history-top {
@@ -1288,13 +1084,13 @@
 
     .footer {
       margin-top: 4px;
-      padding-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       font-size: 12px;
       color: var(--muted);
     }
@@ -1305,14 +1101,6 @@
       color: #0284c7;
       text-decoration: none;
       direction: ltr;
-    }
-
-    .footer-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 2px;
     }
 
     .wa-btn {
@@ -1330,7 +1118,6 @@
       direction: ltr;
       border: none;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
     }
   </style>
 </head>
@@ -1350,7 +1137,7 @@
 
     <div class="refresh-center-wrap">
       <button type="button" class="refresh-ui-btn" id="refreshUiBtn" onclick="forceRefreshUI()" title="تحديث الواجهة">
-        <span class="refresh-ui-label">تحديث الواجهة</span>
+        🔄 تحديث الواجهة
       </button>
       <div class="ui-toast" id="uiToast">تم تحديث واجهة التطبيق</div>
     </div>
@@ -1368,10 +1155,10 @@
             <span class="setting-desc">اختيار لوحة ألوان إضافية للواجهة</span>
           </div>
           <div class="color-swatches" id="colorSwatches" role="radiogroup" aria-label="الثيم اللوني">
-            <button type="button" class="swatch-btn swatch-default active" data-palette="default" title="افتراضي المنصة" aria-label="افتراضي المنصة" onclick="updateColorThemeSetting('default')"></button>
-            <button type="button" class="swatch-btn swatch-crimson" data-palette="crimson" title="شفق عنابي دافئ" aria-label="شفق عنابي دافئ" onclick="updateColorThemeSetting('crimson')"></button>
-            <button type="button" class="swatch-btn swatch-emerald" data-palette="emerald" title="زمردي هادئ" aria-label="زمردي هادئ" onclick="updateColorThemeSetting('emerald')"></button>
-            <button type="button" class="swatch-btn swatch-ocean" data-palette="ocean" title="أزرق ليلي عميق" aria-label="أزرق ليلي عميق" onclick="updateColorThemeSetting('ocean')"></button>
+            <button type="button" class="swatch-btn swatch-default active" data-palette="default" title="افتراضي المنصة" onclick="updateColorThemeSetting('default')"></button>
+            <button type="button" class="swatch-btn swatch-crimson" data-palette="crimson" title="شفق عنابي دافئ" onclick="updateColorThemeSetting('crimson')"></button>
+            <button type="button" class="swatch-btn swatch-emerald" data-palette="emerald" title="زمردي هادئ" onclick="updateColorThemeSetting('emerald')"></button>
+            <button type="button" class="swatch-btn swatch-ocean" data-palette="ocean" title="أزرق ليلي عميق" onclick="updateColorThemeSetting('ocean')"></button>
           </div>
         </div>
 
@@ -1412,10 +1199,9 @@
       <div class="avatar-stage" id="avatarStage">
         <img
           id="avatarImg"
-          src="zeina_normal.gif?v=8.9"
+          src="zeina.jpg?v=8.9"
           alt="Z-downloader"
           class="avatar"
-          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='zeina.jpg?v=8.9';}"
         />
       </div>
       <h1 class="title">Z-downloader</h1>
@@ -1497,7 +1283,7 @@
     </div>
 
     <div class="wakeup-note" id="wakeupNote">
-      💤 يبدو أن السيرفر كان في وضع السكون، جاري إيقاظه الآن — قد يستغرق الأمر بضع ثوانٍ إضافية...
+      💤 السيرفر كان في وضع السكون، جاري إيقاظه الآن — قد يستغرق الأمر بضع ثوانٍ...
     </div>
 
     <div class="status-box" id="statusBox" data-stage="fetch">
@@ -1523,27 +1309,15 @@
     <footer class="footer">
       <div>تطوير: <strong>Jalal Alhammoud</strong></div>
       <a class="footer-email" href="mailto:jalalalia794@gmail.com">jalalalia794@gmail.com</a>
-      <div class="footer-actions">
-        <button type="button" class="wa-btn" id="waBtn" onclick="openWhatsApp()">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
-          </svg>
-          <span>+963 994 234 222</span>
-        </button>
-      </div>
+      <button type="button" class="wa-btn" id="waBtn" onclick="openWhatsApp()">
+        <span>+963 994 234 222</span>
+      </button>
     </footer>
   </div>
 
   <script>
     const SERVER_URL = "https://zeina-server.onrender.com";
     const WA_URL = "https://wa.me/963994234222?text=" + encodeURIComponent("مرحبا جلال، بخصوص تطبيق Z-downloader");
-
-    const AVATAR_GIFS = {
-      normal: "zeina_normal.gif?v=8.9",
-      typing: "zeina_typing.gif?v=8.9",
-      sleeping: "zeina_sleeping.gif?v=8.9",
-      success: "zeina_success.gif?v=8.9"
-    };
 
     const DEFAULT_SETTINGS = {
       colorTheme: "default",
@@ -1556,10 +1330,7 @@
     let selectedQuality = "720p";
     let smoothTimer = null;
     let wakeupTimer = null;
-    let typingTimer = null;
     let urlDebounceTimer = null;
-    let isWatchingTyping = false;
-    let isCelebrating = false;
     let celebrateTimer = null;
     let downloadController = null;
     let isDownloadRunning = false;
@@ -1577,20 +1348,11 @@
     let lastFailedUrl = "";
     let wakeLock = null;
     let memHistory = [];
+    let historyLoaded = false;
 
-    (function autoCheckLatestUI() {
-      try {
-        const sessionKey = "zeina_auto_refreshed_v89";
-        const alreadyRefreshed = sessionStorage.getItem(sessionKey);
-        const currentUrl = new URL(window.location.href);
-
-        if (!alreadyRefreshed && !currentUrl.searchParams.has("boot_sync")) {
-          sessionStorage.setItem(sessionKey, "1");
-          currentUrl.searchParams.set("boot_sync", Date.now().toString());
-          window.location.replace(currentUrl.toString());
-        }
-      } catch {}
-    })();
+    function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+    function safeDel(k) { try { localStorage.removeItem(k); } catch {} }
 
     function showRefreshedToastIfNeeded() {
       try {
@@ -1599,39 +1361,22 @@
           const toast = document.getElementById("uiToast");
           if (toast) {
             toast.classList.add("show");
-            setTimeout(() => {
-              toast.classList.remove("show");
-            }, 3000);
+            setTimeout(() => toast.classList.remove("show"), 2500);
           }
         }
       } catch {}
     }
 
     function forceRefreshUI() {
-      const btn = document.getElementById("refreshUiBtn");
-      if (btn) btn.classList.add("refreshing");
       try { sessionStorage.setItem("zeina_just_refreshed", "1"); } catch {}
       try {
-        if ("caches" in window) {
-          caches.keys().then(names => {
-            names.forEach(name => caches.delete(name));
-          }).catch(() => {});
-        }
-      } catch {}
-      setTimeout(() => {
-        try {
-          const url = new URL(window.location.href);
-          url.searchParams.set("refresh", Date.now().toString());
-          window.location.replace(url.toString());
-        } catch {
-          window.location.reload();
-        }
-      }, 650);
+        const url = new URL(window.location.href);
+        url.searchParams.set("t", Date.now().toString());
+        window.location.replace(url.toString());
+      } catch {
+        window.location.reload();
+      }
     }
-
-    function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
-    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
-    function safeDel(k) { try { localStorage.removeItem(k); } catch {} }
 
     function loadSettings() {
       try {
@@ -1685,6 +1430,7 @@
       if (!appSettings.autoClip && clipBanner) clipBanner.classList.remove("active");
       applyColorPaletteClass();
       applyQualityPillUI(appSettings.defaultQuality);
+      if (appSettings.showHistory) renderHistory();
     }
 
     function openSettings() {
@@ -1698,9 +1444,7 @@
     }
 
     function handleBackdropClick(e) {
-      if (e && e.target && e.target.id === "settingsBackdrop") {
-        closeSettings();
-      }
+      if (e && e.target && e.target.id === "settingsBackdrop") closeSettings();
     }
 
     function updateColorThemeSetting(val) {
@@ -1729,6 +1473,7 @@
       saveSettings();
       const histSec = document.getElementById("historySection");
       if (histSec) histSec.classList.toggle("hidden", !appSettings.showHistory);
+      if (appSettings.showHistory) renderHistory();
     }
 
     function resetAppSettings() {
@@ -1737,42 +1482,10 @@
       applySettingsToPage();
     }
 
-    function setAvatarGif(state) {
-      const img = document.getElementById("avatarImg");
-      if (!img) return;
-      const target = AVATAR_GIFS[state] || AVATAR_GIFS.normal;
-      if (img.getAttribute("data-state") !== state) {
-        img.dataset.fb = "";
-        img.setAttribute("data-state", state);
-        img.src = target;
-      }
-    }
-
     function syncCharacterMood() {
       const stage = document.getElementById("avatarStage");
-      if (!stage || isCelebrating || isWatchingTyping) return;
-      const isDark = document.body.classList.contains("dark");
-      stage.classList.toggle("sleeping", isDark);
-      setAvatarGif(isDark ? "sleeping" : "normal");
-    }
-
-    function onSearchInput() {
-      const stage = document.getElementById("avatarStage");
-      if (!stage || isCelebrating) return;
-
-      if (!isWatchingTyping) {
-        isWatchingTyping = true;
-        stage.classList.remove("sleeping");
-        stage.classList.add("watching");
-        setAvatarGif("typing");
-      }
-
-      clearTimeout(typingTimer);
-      typingTimer = setTimeout(() => {
-        isWatchingTyping = false;
-        stage.classList.remove("watching", "look-right");
-        syncCharacterMood();
-      }, 1200);
+      if (!stage) return;
+      stage.classList.toggle("sleeping", document.body.classList.contains("dark"));
     }
 
     function handleSearchFieldChange() {
@@ -1780,9 +1493,6 @@
       const results = document.getElementById("searchResults");
       const clearBtn = document.getElementById("clearPopularBtn");
       const val = (input ? input.value : "").trim();
-
-      onSearchInput();
-
       if (!val) {
         if (results) {
           results.classList.remove("active");
@@ -1795,7 +1505,6 @@
     }
 
     function onUrlInput() {
-      onSearchInput();
       clearTimeout(urlDebounceTimer);
       urlDebounceTimer = setTimeout(() => {
         const banner = document.getElementById("clipboardBanner");
@@ -1803,25 +1512,15 @@
         if (banner) banner.classList.remove("active");
         if (extBtn) extBtn.classList.remove("active");
         updatePreview();
-      }, 220);
+      }, 200);
     }
 
     function triggerDownloadOkCelebration() {
       const stage = document.getElementById("avatarStage");
       if (!stage) return;
       clearTimeout(celebrateTimer);
-      clearTimeout(typingTimer);
-      isWatchingTyping = false;
-      isCelebrating = true;
-      stage.classList.remove("sleeping", "watching", "look-right");
       stage.classList.add("celebrating");
-      setAvatarGif("success");
-
-      celebrateTimer = setTimeout(() => {
-        isCelebrating = false;
-        stage.classList.remove("celebrating");
-        syncCharacterMood();
-      }, 4200);
+      celebrateTimer = setTimeout(() => stage.classList.remove("celebrating"), 3000);
     }
 
     function showWakeupNotice() {
@@ -1829,7 +1528,7 @@
       wakeupTimer = setTimeout(() => {
         const note = document.getElementById("wakeupNote");
         if (note) note.classList.add("active");
-      }, 4000);
+      }, 4500);
     }
 
     function hideWakeupNotice() {
@@ -1856,12 +1555,10 @@
       const box = document.getElementById("playerBox");
       const btn = document.getElementById("listenBtn");
       if (!currentYouTubeId || !box || !btn) return;
-
       if (isPlayerOpen) {
         closePreviewPlayer();
         return;
       }
-
       const safeId = encodeURIComponent(currentYouTubeId);
       box.innerHTML =
         '<iframe src="https://www.youtube-nocookie.com/embed/' + safeId + '?autoplay=1&rel=0" ' +
@@ -1932,8 +1629,7 @@
 
       box.classList.add("active");
       labelEl.textContent = "📋 قائمة الانتظار (" + downloadQueue.length + ")";
-      listEl.innerHTML = "";
-
+      const frag = document.createDocumentFragment();
       downloadQueue.forEach((item, idx) => {
         const row = document.createElement("div");
         row.className = "queue-item";
@@ -1941,8 +1637,10 @@
           '<span class="queue-item-info">' + (idx + 1) + ". " + item.url + '</span>' +
           '<span class="queue-item-q">' + item.quality.toUpperCase() + '</span>' +
           '<button type="button" class="queue-remove-btn" title="حذف من القائمة" onclick="removeFromQueue(' + idx + ')">✕</button>';
-        listEl.appendChild(row);
+        frag.appendChild(row);
       });
+      listEl.innerHTML = "";
+      listEl.appendChild(frag);
     }
 
     function addCurrentToQueue() {
@@ -1950,13 +1648,11 @@
       const rawVal = input ? input.value : "";
       const cleanUrl = extractFirstUrl(rawVal) || (rawVal || "").trim();
       if (!cleanUrl || !parseVideoUrl(cleanUrl)) {
-        setStatus("الرجاء إدخال رابط صالح أولاً لإضافته لقائمة الانتظار.", 0, "error");
+        setStatus("الرجاء إدخال رابط صالح أولاً لإضافته لقائمة الانتظار.", 0, "error", "error");
         return;
       }
-
       downloadQueue.push({ url: cleanUrl, quality: selectedQuality });
       renderDownloadQueue();
-
       if (input) {
         input.value = "";
         updatePreview();
@@ -1998,11 +1694,8 @@
         if (card) card.classList.add("active");
         if (badge) badge.textContent = info.platform;
         if (vidText) vidText.textContent = "معرّف الفيديو: " + info.id;
-        if (thumb) thumb.src = info.thumb;
-        if (dlBtn) {
-          dlBtn.textContent = "⬇ بدء التحميل (" + info.platform + ")";
-          dlBtn.classList.add("ready");
-        }
+        if (thumb && thumb.src !== info.thumb) thumb.src = info.thumb;
+        if (dlBtn) dlBtn.textContent = "⬇ بدء التحميل (" + info.platform + ")";
         if (listenBtn) {
           if (currentYouTubeId) {
             listenBtn.classList.add("active");
@@ -2016,10 +1709,7 @@
         closePreviewPlayer();
         if (card) card.classList.remove("active");
         if (listenBtn) listenBtn.classList.remove("active");
-        if (dlBtn) {
-          dlBtn.textContent = "⬇ بدء التحميل";
-          dlBtn.classList.remove("ready");
-        }
+        if (dlBtn) dlBtn.textContent = "⬇ بدء التحميل";
       }
     }
 
@@ -2047,9 +1737,7 @@
 
     async function waitIfPaused() {
       if (!isPaused || isCancelledByUser) return;
-      await new Promise(resolve => {
-        pauseWaiters.push(resolve);
-      });
+      await new Promise(resolve => pauseWaiters.push(resolve));
     }
 
     function updatePauseButtonUI() {
@@ -2067,18 +1755,14 @@
     function togglePauseDownload() {
       const cancelBtn = document.getElementById("cancelBtn");
       if (!cancelBtn || !cancelBtn.classList.contains("active")) return;
-
       isPaused = !isPaused;
       updatePauseButtonUI();
-
       if (isPaused) {
         stopSmoothProgress();
         setStatus("⏸ التحميل متوقف مؤقتاً — اضغط «استئناف» للمتابعة.", Math.round(currentPct), "", "download");
       } else {
         setStatus("▶ جاري استئناف التحميل...", Math.round(currentPct), "", "download");
-        if (currentBaseMessage) {
-          startSmoothProgress(currentPct, 88, currentBaseMessage, "download");
-        }
+        if (currentBaseMessage) startSmoothProgress(currentPct, 88, currentBaseMessage, "download");
         releasePauseWaiters();
       }
     }
@@ -2184,12 +1868,13 @@
         }
         if (lastSavedUri && /^https?:\/\//i.test(lastSavedUri)) {
           window.open(lastSavedUri, "_blank", "noopener,noreferrer");
-          return;
         }
       } catch {}
     }
 
     function getHistory() {
+      if (historyLoaded) return Array.isArray(memHistory) ? memHistory : [];
+      historyLoaded = true;
       try {
         const raw = safeGet("zeina_history");
         if (raw) memHistory = JSON.parse(raw);
@@ -2198,10 +1883,11 @@
     }
 
     function renderHistory() {
+      if (!appSettings.showHistory) return;
       const listEl = document.getElementById("historyList");
       if (!listEl) return;
       const list = getHistory();
-      listEl.innerHTML = "";
+      const frag = document.createDocumentFragment();
       list.forEach(item => {
         const div = document.createElement("div");
         div.className = "history-item";
@@ -2219,8 +1905,10 @@
             updatePreview();
           }
         };
-        listEl.appendChild(div);
+        frag.appendChild(div);
       });
+      listEl.innerHTML = "";
+      listEl.appendChild(frag);
     }
 
     function saveHistory(url, platform, quality, title) {
@@ -2229,12 +1917,14 @@
       list.unshift({ url, platform, quality, title: title || url, time });
       if (list.length > 10) list = list.slice(0, 10);
       memHistory = list;
+      historyLoaded = true;
       safeSet("zeina_history", JSON.stringify(list));
       renderHistory();
     }
 
     function clearHistory() {
       memHistory = [];
+      historyLoaded = true;
       safeDel("zeina_history");
       renderHistory();
     }
@@ -2244,8 +1934,6 @@
         clearInterval(smoothTimer);
         smoothTimer = null;
       }
-      const fill = document.getElementById("progressFill");
-      if (fill) fill.classList.remove("loading");
     }
 
     function startSmoothProgress(startPct, maxPct, baseMessage, stageName) {
@@ -2259,12 +1947,11 @@
       const msgEl = document.getElementById("statusMsg");
       const pctEl = document.getElementById("statusPct");
       const fill = document.getElementById("progressFill");
-      if (fill) fill.classList.add("loading");
       smoothTimer = setInterval(() => {
         if (isPaused) return;
         sec += 1;
         const rem = maxPct - pct;
-        if (rem > 0.2) pct += Math.max(0.25, rem * 0.06);
+        if (rem > 0.2) pct += Math.max(0.3, rem * 0.07);
         currentPct = pct;
         const r = Math.min(maxPct, Math.floor(pct));
         if (msgEl) msgEl.textContent = baseMessage + " (" + sec + " ث)";
@@ -2301,11 +1988,7 @@
       if (platformName === "Facebook") return true;
       if (platformName === "YouTube") return false;
       const lower = String(rawMessage || "").toLowerCase();
-      return (
-        lower.includes("[facebook]") ||
-        lower.includes("facebook.com") ||
-        lower.includes("fb.watch")
-      );
+      return lower.includes("[facebook]") || lower.includes("facebook.com") || lower.includes("fb.watch");
     }
 
     function formatFriendlyError(rawMessage, platformName) {
@@ -2326,127 +2009,11 @@
       return firstLine.length > 110 ? firstLine.slice(0, 107).trim() + "..." : firstLine;
     }
 
-    async function extractYouTubeViaMobileCapacitor(videoId, quality, capHttp) {
-      if (!capHttp || !videoId) return null;
-
-      const qLower = String(quality || "720p").toLowerCase();
-      const isAudioOnly = qLower.includes("mp3");
-      const targetHeight = qLower.includes("1080") ? 1080 : (qLower.includes("480") ? 480 : 720);
-
-      const clients = [
-        {
-          context: {
-            client: {
-              clientName: "ANDROID",
-              clientVersion: "19.29.37",
-              androidSdkVersion: 33,
-              hl: "ar",
-              gl: "SY"
-            }
-          },
-          userAgent: "com.google.android.youtube/19.29.37 (Linux; U; Android 13; SM-G985F) gzip"
-        },
-        {
-          context: {
-            client: {
-              clientName: "MWEB",
-              clientVersion: "2.20240725.01.00",
-              hl: "ar",
-              gl: "SY"
-            }
-          },
-          userAgent: "Mozilla/5.0 (Linux; Android 13; SM-G985F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
-        }
-      ];
-
-      let title = "zeina_" + videoId;
-      let streamingData = null;
-
-      for (const cfg of clients) {
-        try {
-          const res = await capHttp.post({
-            url: "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
-            headers: {
-              "Content-Type": "application/json",
-              "User-Agent": cfg.userAgent,
-              "X-YouTube-Client-Name": cfg.context.client.clientName === "ANDROID" ? "3" : "2",
-              "X-YouTube-Client-Version": cfg.context.client.clientVersion
-            },
-            data: {
-              videoId,
-              context: cfg.context,
-              contentCheckOk: true,
-              racyCheckOk: true
-            }
-          });
-
-          const body = typeof res.data === "string" ? JSON.parse(res.data) : res.data;
-          if (!body || typeof body !== "object") continue;
-
-          if (body.videoDetails && body.videoDetails.title) {
-            title = body.videoDetails.title;
-          }
-
-          if (body.streamingData && (Array.isArray(body.streamingData.formats) || Array.isArray(body.streamingData.adaptiveFormats))) {
-            streamingData = body.streamingData;
-            break;
-          }
-        } catch {}
-      }
-
-      if (!streamingData) return null;
-
-      const progressive = (streamingData.formats || []).filter(f => f && f.url);
-      const adaptive = (streamingData.adaptiveFormats || []).filter(f => f && f.url);
-
-      const audioList = adaptive
-        .filter(f => String(f.mimeType || "").includes("audio/"))
-        .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
-
-      const bestAudioUrl = audioList.length ? audioList[0].url : null;
-
-      if (isAudioOnly) {
-        const m4aAudio = audioList.find(f => String(f.mimeType || "").includes("mp4a") || String(f.mimeType || "").includes("mp4"));
-        const chosenAudio = (m4aAudio && m4aAudio.url) || bestAudioUrl;
-        if (chosenAudio) {
-          return { title, download_url: chosenAudio };
-        }
-        return null;
-      }
-
-      if (progressive.length) {
-        const sortedProg = [...progressive].sort(
-          (a, b) => Math.abs((a.height || 720) - targetHeight) - Math.abs((b.height || 720) - targetHeight)
-        );
-        return { title, download_url: sortedProg[0].url };
-      }
-
-      const videoOnly = adaptive
-        .filter(f => String(f.mimeType || "").includes("video/") && String(f.mimeType || "").includes("mp4"))
-        .sort((a, b) => {
-          const diffA = Math.abs((a.height || 720) - targetHeight);
-          const diffB = Math.abs((b.height || 720) - targetHeight);
-          if (diffA !== diffB) return diffA - diffB;
-          return (b.bitrate || 0) - (a.bitrate || 0);
-        });
-
-      if (videoOnly.length) {
-        return {
-          title,
-          download_url: videoOnly[0].url,
-          audio_url: bestAudioUrl
-        };
-      }
-
-      return null;
-    }
-
     function runPopularSearch(keyword) {
       const input = document.getElementById("searchInput");
       const clearBtn = document.getElementById("clearPopularBtn");
       if (input) input.value = keyword;
       if (clearBtn) clearBtn.style.display = "inline-block";
-      onSearchInput();
       searchYouTube();
     }
 
@@ -2504,7 +2071,7 @@
           return;
         }
 
-        box.innerHTML = "";
+        const frag = document.createDocumentFragment();
         data.results.forEach(item => {
           const row = document.createElement("div");
           row.className = "search-item";
@@ -2523,8 +2090,10 @@
             }
             box.classList.remove("active");
           };
-          box.appendChild(row);
+          frag.appendChild(row);
         });
+        box.innerHTML = "";
+        box.appendChild(frag);
       } catch (err) {
         hideWakeupNotice();
         if (box) {
@@ -2559,75 +2128,6 @@
           wakeLock = null;
         }
       } catch {}
-    }
-
-    function base64ToUint8Array(base64) {
-      const bin = atob(base64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes;
-    }
-
-    function uint8ArrayToBase64(bytes) {
-      let bin = "";
-      const chunk = 0x8000;
-      for (let i = 0; i < bytes.length; i += chunk) {
-        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-      }
-      return btoa(bin);
-    }
-
-    async function muxVideoAndAudio(videoBase64, audioBase64) {
-      const vBlob = new Blob([base64ToUint8Array(videoBase64)], { type: "video/mp4" });
-      const aBlob = new Blob([base64ToUint8Array(audioBase64)], { type: "audio/mp4" });
-      const vUrl = URL.createObjectURL(vBlob);
-      const aUrl = URL.createObjectURL(aBlob);
-      try {
-        const videoEl = document.createElement("video");
-        videoEl.src = vUrl;
-        videoEl.muted = true;
-        videoEl.playsInline = true;
-        const audioEl = document.createElement("audio");
-        audioEl.src = aUrl;
-        await Promise.all([
-          new Promise((res, rej) => { videoEl.onloadedmetadata = res; videoEl.onerror = rej; }),
-          new Promise((res, rej) => { audioEl.onloadedmetadata = res; audioEl.onerror = rej; })
-        ]);
-        const canvas = document.createElement("canvas");
-        canvas.width = videoEl.videoWidth || 1280;
-        canvas.height = videoEl.videoHeight || 720;
-        const ctx = canvas.getContext("2d");
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const source = audioCtx.createMediaElementSource(audioEl);
-        const dest = audioCtx.createMediaStreamDestination();
-        source.connect(dest);
-        const combined = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-        const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus") ? "video/webm;codecs=vp8,opus" : "video/webm";
-        const recorder = new MediaRecorder(combined, { mimeType, videoBitsPerSecond: 2500000 });
-        const chunks = [];
-        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-        const done = new Promise(resolve => { recorder.onstop = resolve; });
-        recorder.start(500);
-        await videoEl.play();
-        await audioEl.play();
-        const drawLoop = () => {
-          if (!videoEl.paused && !videoEl.ended) {
-            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-            requestAnimationFrame(drawLoop);
-          }
-        };
-        drawLoop();
-        await new Promise(resolve => { videoEl.onended = resolve; });
-        audioEl.pause();
-        recorder.stop();
-        await done;
-        await audioCtx.close();
-        const arrBuf = await new Blob(chunks, { type: mimeType }).arrayBuffer();
-        return uint8ArrayToBase64(new Uint8Array(arrBuf));
-      } finally {
-        URL.revokeObjectURL(vUrl);
-        URL.revokeObjectURL(aUrl);
-      }
     }
 
     function triggerBrowserDownload(downloadUrl, fileName) {
@@ -2666,10 +2166,7 @@
       closePreviewPlayer();
       syncQueueAddButtonVisibility(Boolean(urlInput && parseVideoUrl(urlInput.value)));
 
-      if (dlBtn) {
-        dlBtn.disabled = true;
-        dlBtn.classList.remove("ready");
-      }
+      if (dlBtn) dlBtn.disabled = true;
       if (pauseBtn) pauseBtn.classList.add("active");
       if (cancelBtn) cancelBtn.classList.add("active");
       if (shareBtn) shareBtn.classList.remove("active");
@@ -2684,25 +2181,16 @@
         await waitIfPaused();
         if (isCancelledByUser) return;
 
-        let metaData = null;
-
-        if (platform === "YouTube" && info && info.id && plugins && plugins.CapacitorHttp) {
-          metaData = await extractYouTubeViaMobileCapacitor(info.id, quality, plugins.CapacitorHttp);
-        }
-
-        if (!metaData) {
-          const metaRes = await fetch(SERVER_URL + "/download", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url, quality, device_id: dev.device_id, device_model: dev.device_model }),
-            signal: downloadController ? downloadController.signal : undefined
-          });
-          if (isCancelledByUser) return;
-          const serverJson = await metaRes.json();
-          if (!metaRes.ok || serverJson.status !== "success" || !serverJson.download_url) {
-            throw new Error(serverJson.message || "تعذّر استخراج رابط التحميل.");
-          }
-          metaData = serverJson;
+        const metaRes = await fetch(SERVER_URL + "/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, quality, device_id: dev.device_id, device_model: dev.device_model }),
+          signal: downloadController ? downloadController.signal : undefined
+        });
+        if (isCancelledByUser) return;
+        const metaData = await metaRes.json();
+        if (!metaRes.ok || metaData.status !== "success" || !metaData.download_url) {
+          throw new Error(metaData.message || "تعذّر استخراج رابط التحميل.");
         }
 
         if (isCancelledByUser) return;
@@ -2725,7 +2213,7 @@
           };
 
           setStatus("2/3 جاري تحميل الملف: " + cleanName + "...", 25, "", "download");
-          startSmoothProgress(25, 75, "2/3 جاري سحب الملف: " + cleanName, "download");
+          startSmoothProgress(25, 82, "2/3 جاري سحب الملف: " + cleanName, "download");
 
           const videoRes = await plugins.CapacitorHttp.get({
             url: metaData.download_url,
@@ -2741,28 +2229,8 @@
           await waitIfPaused();
           if (isCancelledByUser) return;
 
-          let finalBase64 = videoRes.data;
-
-          if (metaData.audio_url && quality !== "mp3") {
-            startSmoothProgress(75, 88, "2/3 جاري دمج الصوت...", "download");
-            const audioRes = await plugins.CapacitorHttp.get({
-              url: metaData.audio_url,
-              responseType: "blob",
-              headers: reqHeaders
-            });
-            if (isCancelledByUser) return;
-            if (audioRes.status === 200 && audioRes.data && audioRes.data.length > 2000) {
-              try {
-                finalBase64 = await muxVideoAndAudio(videoRes.data, audioRes.data);
-              } catch {}
-            }
-          }
-
-          await waitIfPaused();
-          if (isCancelledByUser) return;
-
           stopSmoothProgress();
-          const approxMB = ((finalBase64.length * 0.75) / (1024 * 1024)).toFixed(1);
+          const approxMB = ((videoRes.data.length * 0.75) / (1024 * 1024)).toFixed(1);
           setStatus("3/3 جاري حفظ الملف (" + approxMB + " MB)...", 92, "", "save");
 
           try { await plugins.Filesystem.requestPermissions(); } catch {}
@@ -2770,7 +2238,7 @@
           const safeFileName = "ZDownloader/" + Date.now() + "_" + cleanName;
           const writeRes = await plugins.Filesystem.writeFile({
             path: safeFileName,
-            data: finalBase64,
+            data: videoRes.data,
             directory: "DOCUMENTS",
             recursive: true
           });
@@ -2782,7 +2250,7 @@
           setStatus("تم الحفظ (" + approxMB + " MB): Documents/" + safeFileName, 100, "success", "done");
           if (shareBtn) shareBtn.classList.add("active");
           triggerDownloadOkCelebration();
-          try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch {}
+          try { if (navigator.vibrate) navigator.vibrate([100, 50, 100]); } catch {}
           return;
         }
 
@@ -2798,7 +2266,7 @@
           shareBtn.classList.add("active");
         }
         triggerDownloadOkCelebration();
-        try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch {}
+        try { if (navigator.vibrate) navigator.vibrate([100, 50, 100]); } catch {}
       } catch (err) {
         if (isCancelledByUser || (err && err.name === "AbortError")) return;
         stopSmoothProgress();
@@ -2819,12 +2287,7 @@
         syncQueueAddButtonVisibility(false);
         if (pauseBtn) pauseBtn.classList.remove("active");
         if (cancelBtn) cancelBtn.classList.remove("active");
-        if (dlBtn) {
-          dlBtn.disabled = false;
-          if (urlInput && parseVideoUrl(urlInput.value)) {
-            dlBtn.classList.add("ready");
-          }
-        }
+        if (dlBtn) dlBtn.disabled = false;
       }
     }
 
@@ -2855,15 +2318,7 @@
 
     loadSettings();
     applySettingsToPage();
-    renderHistory();
     showRefreshedToastIfNeeded();
-
-    try {
-      fetch(SERVER_URL).then(r => {
-        const dot = document.getElementById("serverDot");
-        if (r && r.ok && dot) dot.classList.add("online");
-      }).catch(() => {});
-    } catch {}
 
     setTimeout(async () => {
       if (!appSettings.autoClip) return;
@@ -2875,7 +2330,7 @@
         detectedClipUrl = extracted;
         if (banner) banner.classList.add("active");
       }
-    }, 600);
+    }, 800);
   </script>
 </body>
 </html>
